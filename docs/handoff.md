@@ -1,4 +1,29 @@
-# Continuation point — 2026-11-28
+# Continuation point — 2026-12-05
+
+Remote main `e8f1c2c02c15d0faa5071e7a09672a3a3caf2ad2` includes FIX48/#52
+and H03/#53. The original fourth H03 review was recovered intact from its
+OpenCode session, published at [the verified receipt](https://github.com/pbsilvabd/ai-orchestrator/pull/53#issuecomment-7436611085),
+and #53 merged at its unchanged reviewed head. Its
+[canonical checkpoint](https://github.com/pbsilvabd/ai-orchestrator/pull/53#issuecomment-7432396098)
+retains the historical four dispatch attempts and two corrections.
+
+Current maintenance branch: `maintenance/harness-adaptive`. Native Build
+coordinates directly, with adaptive convergence and file-backed publication;
+the maintenance review/CI receipt belongs on its PR. Product milestones and
+security gates are unchanged.
+
+Next functional action: reconcile B31/#51 at `e1a08d4` with the live B30 target
+`9285170`, preserving both append-only histories, validate and independently
+review that combination, then conditionally merge #51 into `task/B30-free-relay`.
+B31 depends on B30's fixture branch, not on #45 merging to main first.
+The current authorization covers correction/review and gated merges of #51,
+#45 and #43; it does not waive any task-card gate. B30 still requires its
+compartment adapter and observed containment/deployment evidence. B20 still
+requires an expressly authorized real product worker run and worker-produced
+diff; development subagents do not satisfy it. No live run, credentials,
+additional expense, infrastructure or security-control change is authorized.
+
+## Historical continuation — 2026-11-28 (superseded)
 
 Verified remote main is `f61e5e14f8c9ca0b3e9be9fbbf4d94e0515e8672`.
 B12–B19 and B29/#44 are merged. B30/#45 remains OPEN/DRAFT at

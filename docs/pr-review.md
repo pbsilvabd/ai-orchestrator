@@ -16,8 +16,8 @@ actionable findings; a final chat reply alone does not deliver a PR review.
    impacted acceptance rows. Carry forward only evidence proven unchanged; state
    prior/current SHAs and review scope. A changed base, dependency, policy, security
    boundary or unknown impact invalidates affected baseline evidence. If reliable
-   impact analysis is not possible, do a full review; it consumes the existing
-   correction/review budget and does not reset it.
+   impact analysis is not possible, do a full review and record the reason and
+   resulting event in the adaptive ledger.
 3. Inspect behavior, callers, tests, failure/authority paths and acceptance evidence.
    Reproduce defects when practical; label inspection-only findings honestly.
    A green suite alone is not sufficient acceptance evidence.
@@ -44,9 +44,24 @@ actionable findings; a final chat reply alone does not deliver a PR review.
    authorized merge, the coordinator rechecks head, CI and threads; merge requires
    task-specific maintainer approval.
 
-If posting fails, retain the findings and report the failed action. Mark the review
-incomplete instead of claiming GitHub contains the feedback. Keep comments in
-English and exclude credentials/private payloads from reproductions.
+Publish through an available structured PR/review interface when possible. Otherwise
+retain the complete UTF-8 report in an authorized location and publish with
+`gh pr comment <PR> --repo <owner/repo> --body-file <REPORT_FILE>`; avoid shell
+interpolation of report text. Preserve original reviewer/session/model, base/head,
+findings, severities, evidence and limitations. An authorized administrative relay
+must identify the original author and publisher separately, never impersonate a
+reviewer or replace a required formal GitHub approval. Reuse the original analysis
+while valid; publication failure alone never requires another review. Include a
+stable marker keyed to the review operation. Before writing, reconcile complete
+remote feedback for that marker/body/author; reuse a unique matching receipt.
+Read back the remote comment and verify its identity, author, marker and complete
+content before recording publication. Formal reviews must be pinned to the inspected
+commit via an authorized structured or file-backed API, not an unpinned approval. If the
+outcome is uncertain, inspect remote state and reconcile before retrying; never
+duplicate an uncertain publication. If posting fails, retain the findings and report
+the failed action. Mark the review incomplete instead of claiming GitHub contains the
+feedback. Keep comments in English and exclude credentials/private payloads from
+reproductions.
 
 ### Copyable finding
 
@@ -65,28 +80,62 @@ P0/P1 cover critical or serious correctness, authority or data-loss defects; P2
 covers other defects requiring correction before merge; P3 is optional and does not
 automatically trigger correction. A new concrete security issue can still block.
 
-### Bounded review and correction budget
+### Adaptive convergence and event ledger
 
-Coordinator only: the cumulative budget is at most three independent-review
-dispatch attempts total (one initial review plus at most two correction/delta
-reviews), and at most two correction rounds. Count every reserved review dispatch
-attempt, including a runtime-denied or otherwise failed dispatch before child
-creation or receipt; reservation is consumption, not a completed review. A full
-re-review required by an invalidated baseline consumes a review dispatch and its
-applicable correction round; neither resets the budget. Exhaustion prohibits only
-a new operation that would consume that exhausted budget; it does not cancel work
-already reserved or otherwise authorized under its phase-specific authority.
-For example, at corrections 2/2 an already-reserved independent review may proceed
-if review dispatches remain, but no further correction may be reserved; at the
-applicable review-dispatch maximum, an already-reserved/authorized correction may
-proceed if corrections remain, but no further review dispatch may be reserved.
-An operation reserved before exhaustion may finish, while neither exhausted budget
-permits new work consuming it. Preserve phase-specific authorization in all cases.
-Record `BUDGET_EXHAUSTED` for the exhausted operation with remaining findings and
-next maintainer action. Persist consumed counts and checkpoint across sessions; a new session does
-not reset them. P3 suggestions do not trigger a correction round. Any expressly
-granted PR-specific exception is limited to that PR/checkpoint and does not change
-the standard three-dispatch limit for future work.
+There is no arbitrary dispatch or correction-round ceiling. Continue authorized,
+in-scope work until required evidence and gates converge, a genuine blocker remains
+after recovery/escalation, or an actual authority/provider/runtime/resource limit is
+reached. This is not permission to exceed task scope, phase-specific authorization,
+provider permissions or maintainer decisions. P0/P1/P2 blocking findings receive
+correction or evidence-based resolution; P3 suggestions are optional and never start
+a correction loop.
+
+The primary coordinator owns orchestration and dispatches leaf implementer/reviewer
+work directly; do not introduce nested coordinators or delegation layers. Keep
+independent review independent of implementation. Review and correction are distinct
+phases with distinct authority: advance independent already-authorized work when a
+different phase is blocked, without skipping its dependent gates. CI checks remain one bounded blocking watch per unchanged
+head; a changed head gets its own watch when authorized.
+
+Maintain a durable, SHA-bound event ledger and verified checkpoint across sessions.
+Record separately: dispatch attempt/reservation, execution start/result, publication
+attempt/result/readback, correction, tool call/result, recovery action, escalation/
+decision, and wait start/end. Include timestamp or sequence, phase, actor/model,
+head, outcome, evidence, authority basis and next action. Counts describe activity;
+they are observability, not quotas or a reason to stop. Do not conflate failed
+dispatch with execution, execution with publication, or a tool timeout with a
+confirmed failure.
+
+At each round compare fixed/remaining/reopened blockers, regressions, new relevant
+evidence, repeated defects, actual time/tokens/cost when available, complexity, risk
+and model suitability. Continue only while material progress is proportionate to
+cost and scope. Cosmetic edits, optional work and a new SHA alone are not progress.
+Preserve historical counts and limits as history, recording the current policy
+separately; never reset them to simulate a fresh cycle.
+
+After two consecutive non-progress outcomes on the same problem, change the
+strategy materially or automatically escalate to a stronger authorized available
+model; demonstrated incapacity may justify earlier escalation. This is a strategy
+change trigger, not a delivery ceiling. Do not repeat the same failed approach or
+cycle through previously failed models/strategies without material new evidence.
+Classify the cause (for
+example authority, provider, environment, tool, review disagreement, publication,
+or code defect), investigate relevant documentation/state, choose a safe alternate
+strategy, and validate the resulting checkpoint. Pursue autonomous technical
+recovery and escalation only within effective permissions. A stronger model receives
+the goal, scope, current state, evidence, attempts, rejected hypotheses, restrictions
+and expected result, but no additional permissions. If the strongest authorized
+model stalls, evaluate genuinely different evidence-backed alternatives before
+human escalation. Never bypass scanners, denials or access controls. Stop only when a concrete
+blocker cannot be resolved within authority or an actual limit is reached; state the
+cause, investigation, alternatives tried, escalation/result, remaining work and
+required human action. Continue independent authorized work meanwhile.
+
+Before any retry after timeout, crash, denial or uncertain outcome, inspect the
+remote/system state and reconcile whether the action happened. Preserve the last
+verified base/head, findings, evidence, pending action and event ledger. A new
+session does not erase history or create authority. No uncertain dispatch, edit,
+comment, review, push or merge may be blindly replayed.
 
 ## Developer instructions
 
@@ -128,7 +177,7 @@ other safe checks while one bounded
 initial timeout capped by runtime limits. Do not poll CI through repeated model
 calls. After it completes, verify current base/head, check conclusions, findings,
 acceptance rows and authorization before merge. Only a timeout or unavailable
-monitoring permits terminal `WAITING_CI`; preserve the two-correction-round budget.
+monitoring permits terminal `WAITING_CI`.
 Auto-merge is eligible only when verified server-side branch protection/rulesets
 enforce every applicable gate, including required checks, stale-review
 invalidation, closure of blocking feedback, required human review, and any
@@ -138,8 +187,8 @@ any applicable gate cannot be proven enforced, auto-merge is ineligible; use
 guarded exact-head manual merge only after all gates pass and exact-PR merge
 authority exists.
 After merge, start another task only if the original authorization explicitly covers
-multiple deliveries and budget remains. This is harness process guidance, not a new
-product runtime capability.
+multiple deliveries. This is harness process guidance, not a new product runtime
+capability.
 
 ## Model roles and automation gap
 
@@ -155,45 +204,22 @@ product runtime capability.
 > comment if a formal review is refused. Verify corrections at the new head. Report
 > checks and limits. Review only: no tracked edits or merge.
 
-### Current capability and planned controller
+### Model roles and effective permissions
 
-The intended sequence is developer model -> PR at head H -> reviewer model -> PR
-findings -> developer correction at a new head -> re-review -> maintainer merge
-decision. The maintainer configures an authorized implementation model and a
-separate review model. A simpler model may implement and a more capable model
-may review. Model suitability, provider access and budgets are explicit choices.
-The reviewer needs repository/test access and PR feedback capability; edits return
-to the developer role. These instructions also apply to manual model switching.
+Use a separately authorized independent reviewer who did not implement or correct
+the reviewed work. The 2026-12-05 registry verified `openai/gpt-6-luna#low` for
+mechanical work, `openai/gpt-6-luna#high` for normal implementation, and
+`openai/gpt-6.2-sol#high` / `openai/gpt-6.2-astra#high` for difficult work and
+independent review. Verify current catalog, actual selected model/variant, role,
+path/tool permissions and resource availability before dispatch; these IDs grant no
+provider, model, tool, path, spend or publication authority. Use a supported explicit
+model selector, not a model name in a prompt. Unknown pricing is not free usage.
+Preserve explicit financial/time/resource ceilings and real provider/runtime limits;
+do not switch sessions/providers to evade them. Reviewers inspect and
+publish findings; corrections return to the implementer, and merge remains a
+separate task-specific maintainer-authorized action.
 
-**Implemented:** this human/client-driven protocol, durable task store, service
-operations, repository identity and local policy/runner. B06/#20, B09/#18,
-B10/#17, B11/#23 with FIX23/#24, and B12/#25 are merged. The opt-in scheduler
-dispatches one configured loopback-fixture worker with durable attempt/workspace
-identity. PR and post-merge Windows/Ubuntu CI passed for B12.
-
-**Current boundary (2026-11-22):** B13–B19 and B29/#44 are merged; artifacts,
-cancellation, MCP/client workflow, acceptance harness and recovery are not new
-implementation tasks. B30/#45 remains draft with deployment/composition and
-approval gates; B20/#43 remains blocked with no real project worker diff.
-Exact dependencies are in the [backlog](backlog.md) and
-[reassessment](project-reassessment-2026-11-22.md). Direct work in a development
-chat does not satisfy B20. Earlier review verdicts remain bound to their SHAs.
-
-**Planned next slice after B20:** a sequential two-model controller with PR feedback
-publication/intake and bounded correction/re-review rounds. It needs a workflow
-contract, ADR and separately scoped implementation cards before runtime changes.
-It can reuse concurrency 1; general routing, concurrent workers and failure-driven
-model fallback are separate capabilities. This is not an existing B25 deliverable.
-
-The controller must bind reviews to exact commits, re-review new heads, persist
-phase/dispatch/comment receipts and prevent duplicate work/comments. Uncertain
-execution/publication requires reconciliation. Round, time and cost limits, model
-or GitHub unavailability and unresolved disagreements must yield visible human
-attention, never inferred approval. Acceptance requires a real reviewer-detected
-defect, developer intake/fix, verified re-review at the new head and delivery of
-the final PR/evidence to the maintainer. Failure tests must cover duplicate polling,
-restart, moved heads, failed comment publication and round exhaustion.
-
-These instructions do not implement that controller, change the M2b lifecycle or
-authorize automatic merge. The review-round budget above is a process limit for the
-coordinator, not evidence that runtime orchestration exists.
+This is process guidance, not evidence of runtime orchestration. Do not claim
+integration, model-produced project work, recovery behavior or automatic merge from
+this document, mocks, or static review alone. Preserve the evidence levels and
+milestone gates in the Definition of Done.

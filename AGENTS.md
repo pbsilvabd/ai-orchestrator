@@ -22,15 +22,21 @@ and failure/authority paths, then review the completed diff and acceptance evide
 revalidate fixes. A green suite alone is not a completed review.
 Continue authorized work through implementation, independent review, CI, corrections
 and the merge gate within the frozen scope; do not stop at a phase transition or
-require a new prompt when the existing authorization covers the next phase. While CI
-is running, perform independent review and safe mandatory checks. Use one bounded
-blocking CI watch per unchanged head; `WAITING_CI` is only for a watch timeout or
-unavailable monitoring. After CI completes, reverify head/base, checks, findings and
-authorization before merging. Merge only when authorization covers that exact PR;
-otherwise complete review/CI and return `READY_TO_MERGE`. A verified incomplete
-checkpoint is a valid session outcome, not task completion. Stop for real blockers,
-unavailable authority, provider limit, exhausted correction/review budget or
-uncertain outcome requiring reconciliation. Final delivery gives PR URL, SHA,
+require a new prompt when the existing authorization covers the next phase. The
+primary coordinator dispatches leaf work directly; do not create nested coordinators.
+Use adaptive convergence rather than fixed dispatch/correction ceilings. Track
+dispatch, execution, publication, correction, tool, recovery, escalation and wait
+events separately. Two consecutive non-progress outcomes trigger a materially
+different strategy or escalation, not an automatic stop. P3 suggestions do not start
+correction loops. Recover and escalate autonomously within current authority; respect
+actual maintainer, provider, runtime and resource limits. Preserve a verified
+checkpoint and reconcile uncertain outcomes before retrying. While CI is running,
+perform independent review and safe mandatory checks. Use one bounded blocking CI
+watch per unchanged head; `WAITING_CI` is only for a watch timeout or unavailable
+monitoring. After CI completes, reverify head/base, checks, findings and authorization
+before merging. Merge only when authorization covers that exact PR; otherwise
+complete review/CI and return `READY_TO_MERGE`. A verified incomplete checkpoint is
+a valid session outcome, not task completion. Final delivery gives PR URL, SHA,
 evidence and limits. Never claim missing evidence passed.
 
 Verified 2026-11-22: remote main `11fcb42` includes B12–B19 and B29/#44

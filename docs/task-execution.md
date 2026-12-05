@@ -65,15 +65,15 @@ verify them at the current head before treating a blocking finding as resolved.
     misleading completion claims, secrets, swallowed exits and unsafe cleanup.
     These two self-review objectives may be recorded in one consolidated review
     when it clearly documents both objectives. No independent reviewer is dispatched
-    by the executor; after publication the coordinator handles review intake/dispatch.
+    by the executor; after publication the primary coordinator handles review intake
+    and dispatch.
 11. Correct blocking findings within scope, update evidence and revalidate affected
     checks. After code changes, rerun the full suite/demo as required; do not treat
     checks on a prior code revision as validating new code. Documentation-only
     corrections require corresponding content/link checks; avoid repeating
-    unrelated host gates. Avoid redundant review dispatches solely to repeat
-    unchanged documentation checks. A documentation correction that fixes policy,
-    authority, security or another blocking finding requires independent review of
-    the corrected new SHA and consumes the applicable review budget.
+    unrelated host gates. Avoid redundant reviews solely to repeat unchanged checks.
+    A documentation correction that fixes policy, authority, security or another
+    blocking finding requires independent review of the corrected new SHA.
 
 ## Publish and verify
 
@@ -83,37 +83,38 @@ verify them at the current head before treating a blocking finding as resolved.
     not-rerun gates. Use the repository PR template. Ordinary completed work is ready
     for review, not a placeholder draft.
 13. After publication, automatically hand the exact PR context to the authorized
-    coordinator; do not require another user prompt for already-authorized phases.
-    The coordinator launches the independent reviewer and performs other safe checks
-    while one blocking `gh pr checks <PR> --repo <owner/repo> --watch --interval 30
-    --fail-fast` operation monitors the current head. Set its initial tool timeout
-    to 30 minutes (1,800,000 ms), capped by runtime limits. Do not use repeated model
-    calls to poll CI. Run at most one watch per unchanged head; a corrected head
-    requires its own bounded watch and delta review when those phases are authorized.
+    primary coordinator; do not require another user prompt for already-authorized
+    phases. The primary coordinator dispatches leaf reviewer work directly (never a
+    nested coordinator) and performs other safe checks while one blocking
+    `gh pr checks <PR> --repo <owner/repo> --watch --interval 30 --fail-fast`
+    operation monitors the current head. Set its initial tool timeout to 30 minutes
+    (1,800,000 ms), capped by actual runtime limits. Do not use repeated model calls
+    to poll CI. Run at most one watch per unchanged head; a corrected head requires
+    its own bounded watch and delta review when those phases are authorized.
 14. When the watch finishes, verify the current remote PR head/base, all required
     check conclusions, findings/feedback, acceptance evidence and current
-    authorization. If CI failed, correct only blocking in-scope findings within the
-    existing maximum of two correction rounds, then validate and repeat review/CI for
-    the new head. `WAITING_CI` is an end state only if the watch times out or
-    monitoring is unavailable; continue independent safe work after a timeout when
-    possible. Report a completed merge only after GitHub confirms the exact head was
-    integrated. Continue to another task only if original authorization explicitly
-    permits multiple deliveries and budget remains.
+    authorization. Correct blocking in-scope findings, validate, and repeat
+    independent review/CI for the new head as needed to converge. `WAITING_CI` is an
+    end state only if the watch times out or monitoring is unavailable; continue
+    independent safe work after a timeout when possible. Report a completed merge
+    only after GitHub confirms the exact head was integrated. Continue to another
+    task only if original authorization explicitly permits multiple deliveries.
 
 Do not end at an intermediate phase or ask the user to repeat authorization already
 granted for this delivery. `WAITING_CI` is valid only after the bounded watch times
 out or monitoring is unavailable. A verified incomplete checkpoint is a valid
-session outcome, not task completion. Budget exhaustion prohibits a new operation
-only when that operation would consume the exhausted budget. It does not prevent
-finishing an operation reserved before exhaustion, nor an already-reserved or
-otherwise still-authorized operation in another phase whose budget remains; phase-
-specific authorization still applies. For example, corrections 2/2 does not bar a
-reserved independent review when review capacity remains, and maxed review dispatches
-do not bar an authorized correction when correction capacity remains. No new work
-consuming either exhausted budget may be reserved. Stop for a real blocker,
-unavailable authority, provider/runtime limit or uncertain outcome requiring
-reconciliation. Give short progress updates during active work. After a
-final reply no background work is implied.
+session outcome, not task completion. Maintain an event ledger and checkpoint as
+described in [the adaptive review and correction policy](pr-review.md): dispatch,
+execution, publication, correction, tool, recovery, escalation and wait are distinct
+events. Two consecutive non-progress outcomes require a materially different
+strategy or escalation, not a fixed-count stop. P3 suggestions do not trigger
+correction loops. Recover autonomously within authority; actual maintainer/provider/
+resource limits remain binding. Classify genuine blockers, investigate the cause,
+try a safe alternate strategy or escalate, validate the checkpoint, and stop only
+when a concrete blocker or authority boundary remains. Never replay an uncertain
+outcome without reconciliation. Phase-specific authorization applies throughout.
+Give short progress updates during active work. After a final reply no background
+work is implied.
 
 ## Blocked work
 
@@ -125,10 +126,13 @@ normally requires correction; P3 suggestions are optional. Long work and the pro
 of another review are not blockers. A pending CI check is not a blocker while its
 bounded watch and independent review/checks can proceed.
 
-- Finish safe independent work and reproduce the blocker. Record attempted command,
-  result, affected criteria and exactly what input/environment would unblock it.
+- Finish safe independent work and reproduce/classify the blocker. Investigate
+  relevant local/remote state and documentation, choose a materially different safe
+  strategy after two consecutive non-progress outcomes, and escalate when authorized.
+  Record attempted commands, results, affected criteria, alternatives/recovery tried,
+  escalation outcome and exactly what input/environment would unblock it.
 - Persist the verified checkpoint with the task, base/head, evidence, limits,
-  consumed correction/review budget and next authorized action. Commit, push or open
+  event ledger and next authorized action. Commit, push or open
   a draft only when authorized and safe within the frozen scope; if publication is
   blocked, retain local commits and report branch/SHA and the remote error.
 - Never publish knowingly incomplete work as ready, invent evidence, or claim task
@@ -145,8 +149,10 @@ Replace TASK_ID with one ready ID from the index; the selected card supplies sco
 > one branch and one PR. Test every acceptance row and document both self-review
 > objectives; correct only blocking findings within scope and revalidate fixes.
 > Consolidate evidence before final-head review. Do not dispatch an independent
-> reviewer; coordinator handles review intake after publication. Commit/push/open
-> only when authorized, verify remote head, and do not merge. Stop at a known
-> missing gate, authority/provider limit, exhausted budget or uncertain outcome.
+> reviewer; the primary coordinator handles review intake after publication.
+> Commit/push/open
+> only when authorized, verify remote head, and do not merge. Follow the adaptive
+> convergence/event-ledger policy in docs/pr-review.md; recover and escalate within
+> effective authority, and reconcile uncertain outcomes before any retry.
 > Report complete or incomplete status, SHA, evidence, limits and next action;
 > leave a verified checkpoint for incomplete work.

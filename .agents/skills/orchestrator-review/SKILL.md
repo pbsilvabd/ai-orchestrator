@@ -18,7 +18,8 @@ For a delta review, verify the previous verdict and base/head, changed paths and
 affected callers/contracts/tests, unresolved findings and impacted criteria. State
 prior/current SHAs and review scope; carry forward only proven unchanged evidence.
 If base, dependency, policy, security boundary or impact is unknown, invalidate
-affected evidence and require a full review within the existing budget. A failed
+affected evidence and require a full review, recording the event in the adaptive
+ledger. A failed
 read is missing evidence, not an empty discussion. Compare current main and
 dependency deliveries with the card rather than trusting a historical handoff.
 
