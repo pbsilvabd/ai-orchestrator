@@ -2095,3 +2095,43 @@ Template:
   their paths are listed in Steps rather than the repository-relative Files field.
 - Follow-up: complete authorized review/CI/merge gates for PR #53 at its exact
   head; do not touch unrelated PRs or start H05.
+
+## 2026-12-05 — H03 correction 1: authority, review budget and merge gates
+
+- Branch: `maintenance/harness-alignment`; PR #53; base
+  `04c6e5f80d4a54a20203922fd8ee259419dd069c`; corrected starting head
+  `882c443308d2e896c89649cd34a407af27917532`.
+- Scope: the five assigned H03 blockers only; documentation/instructions and
+  append-only evidence. No product behavior, contract, protection setting or
+  unrelated work changed.
+- Steps: conditioned coordinator transitions on phase-specific authority;
+  clarified that publish-only permission ends at the PR receipt while separately
+  authorized review proceeds without an unnecessary prompt; required independent
+  new-SHA review for policy-fixing documentation corrections; counted every
+  reserved review dispatch including runtime-denied pre-child attempts; and
+  required proven enforcement of every applicable gate for auto-merge. The
+  corrected rule disallows auto-merge when protection/rules are absent or a
+  task-card/maintainer gate prohibits it; guarded exact-head manual merge remains
+  conditional on all gates and authority.
+- H03-05 reconciliation: the prior entry above is preserved unchanged. Its
+  original seven-path Files list is supplemented here, append-only, with the
+  seven omitted repository paths:
+  `.agents/skills/orchestrator-review/SKILL.md`,
+  `.github/pull_request_template.md`, `docs/core-rules.md`,
+  `docs/templates/README.md`,
+  `docs/templates/handoff-update-template.md`,
+  `docs/templates/validation-entry-template.md`, and
+  `docs/templates/worklog-entry-template.md`. Together with the prior entry's
+  seven paths, these are the complete 14 tracked paths in the original
+  base-to-starting-head diff. The correction changed five of those 14
+  (`.agents/skills/orchestrator-task/SKILL.md`, `docs/pr-review.md`,
+  `docs/task-execution.md`, `docs/worklog.md`, and `docs/validation.md`).
+- Review/evidence: implementation/authority-path self-review and completed
+  correction-diff/acceptance self-review performed; independent review remains
+  reserved and was not dispatched. Prior CI at `882c443` is historical only;
+  a new head requires new CI. Original H03 host/runtime evidence remains
+  `not_run`.
+- Validation: recorded in the H03 correction entry in `docs/validation.md`;
+  results are limited to checks actually executed on this corrected tree.
+- Follow-up: publish the authorized correction to PR #53, then stop for the
+  reserved independent review; no merge or ready transition is authorized here.

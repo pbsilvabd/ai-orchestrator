@@ -70,8 +70,10 @@ verify them at the current head before treating a blocking finding as resolved.
     checks. After code changes, rerun the full suite/demo as required; do not treat
     checks on a prior code revision as validating new code. Documentation-only
     corrections require corresponding content/link checks; avoid repeating
-    unrelated host gates. Do not start an additional review round solely to rereview
-    documentation updates.
+    unrelated host gates. Avoid redundant review dispatches solely to repeat
+    unchanged documentation checks. A documentation correction that fixes policy,
+    authority, security or another blocking finding requires independent review of
+    the corrected new SHA and consumes the applicable review budget.
 
 ## Publish and verify
 
@@ -87,7 +89,7 @@ verify them at the current head before treating a blocking finding as resolved.
     --fail-fast` operation monitors the current head. Set its initial tool timeout
     to 30 minutes (1,800,000 ms), capped by runtime limits. Do not use repeated model
     calls to poll CI. Run at most one watch per unchanged head; a corrected head
-    requires its own bounded watch and delta review.
+    requires its own bounded watch and delta review when those phases are authorized.
 14. When the watch finishes, verify the current remote PR head/base, all required
     check conclusions, findings/feedback, acceptance evidence and current
     authorization. If CI failed, correct only blocking in-scope findings within the

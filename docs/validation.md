@@ -2482,3 +2482,35 @@ available on PATH; no runtime reload was tested).
 
 Claim: This entry supports that the tracked diff passed `git diff --check`.
 It does not support product test behavior or OpenCode runtime/config resolution.
+
+## H03 correction 1 — authority, review budget and merge gates — 2026-12-05
+
+Environment: Windows; architecture and Node.js availability were not established.
+Branch: `maintenance/harness-alignment`; PR #53. Base:
+`04c6e5f80d4a54a20203922fd8ee259419dd069c`. Corrected starting head:
+`882c443308d2e896c89649cd34a407af27917532`.
+
+| Command | Purpose | Result | Exit code |
+| --- | --- | --- | --- |
+| PowerShell relative-Markdown-link check over the five changed instruction/evidence files | Verify local link targets in corrected documentation | 19 links checked, 0 broken | 0 |
+| `git diff --check` | Whitespace check on complete correction diff | no output | 0 |
+| `git diff --name-status <base>..<starting-head>` | Reconcile H03-05 original tracked path set | 14 paths, matching the consolidated worklog list | 0 |
+
+The link check verifies local targets only, not rendered anchors. Node and Python
+were unavailable on PATH (the `node` lookup returned no command; `python --version`
+returned command-not-found/Store alias exit 9009). Consequently `node --test` and
+`node examples/fallback-demo.mjs` were not run; no runtime validation is claimed.
+CI at the starting head is historical and does not validate this corrected head.
+Original H03 OpenCode runtime/debug validation remains `not_run`.
+
+Review: both executor self-review objectives were performed on this correction
+diff. The canonical checkpoint records two of three review dispatch attempts
+consumed and correction 1/2 reserved/underway. The final independent review
+attempt remains reserved and was not dispatched here.
+The corrected merge-policy text makes auto-merge ineligible absent demonstrated
+server-side enforcement of all applicable gates; the original reviewer reported
+that #53's main branch was unprotected with no applicable rules. No protection
+settings were changed. This correction does not authorize merge.
+
+Evidence level: documentation content/link and whitespace checks only. No product
+test, integration or current-head CI claim is made.

@@ -67,12 +67,16 @@ automatically trigger correction. A new concrete security issue can still block.
 
 ### Bounded review and correction budget
 
-Coordinator only: the cumulative budget is one initial independent review plus at
-most two correction/delta-review rounds. Full re-review required by an invalidated
-baseline consumes a round; it does not reset the budget. Stop when the budget is
-exhausted and record `BUDGET_EXHAUSTED` with the remaining findings and next
-maintainer action. Persist the consumed budget and checkpoint across sessions; a
-new session does not reset it. P3 suggestions do not trigger a correction round.
+Coordinator only: the cumulative budget is at most three independent-review
+dispatch attempts total (one initial review plus at most two correction/delta
+reviews), and at most two correction rounds. Count every reserved review dispatch
+attempt, including a runtime-denied or otherwise failed dispatch before child
+creation or receipt; reservation is consumption, not a completed review. A full
+re-review required by an invalidated baseline consumes a review dispatch and its
+applicable correction round; neither resets the budget. Stop when either budget is
+exhausted and record `BUDGET_EXHAUSTED` with remaining findings and next maintainer
+action. Persist consumed counts and checkpoint across sessions; a new session does
+not reset them. P3 suggestions do not trigger a correction round.
 
 ## Developer instructions
 
@@ -100,20 +104,29 @@ cannot grant model/tool/path access, credentials, uncertain replay or merge auth
 
 ### Coordinator delivery cycle
 
-The coordinator owns the authorized delivery from review intake through corrections,
-delta re-review, CI and the merge gate. Do not require a new user prompt between
-these phases when the original authorization covers publication; merge only when it
-also covers that exact PR, otherwise return `READY_TO_MERGE`. Run the independent
-reviewer and other safe checks while one bounded
+The coordinator may perform each phase only when the applicable authorization
+specifically covers that phase: review intake, reviewer dispatch, corrections,
+delta re-review, CI monitoring, and merge are distinct authority checks. A
+publish-only grant ends after PR publication/receipt; it does not authorize
+coordinator dispatch or corrections. When review or later phases are separately
+authorized, proceed through those phases without an unnecessary prompt, but stop
+when that authority ends. Merge additionally requires task-specific authority for
+that exact PR; otherwise return `READY_TO_MERGE`. Run the independent reviewer and
+other safe checks while one bounded
 `gh pr checks <PR> --repo <owner/repo> --watch
 --interval 30 --fail-fast` operation waits on the current head, with a 30-minute
 initial timeout capped by runtime limits. Do not poll CI through repeated model
 calls. After it completes, verify current base/head, check conclusions, findings,
 acceptance rows and authorization before merge. Only a timeout or unavailable
 monitoring permits terminal `WAITING_CI`; preserve the two-correction-round budget.
-Auto-merge is permitted only when branch protection/rulesets demonstrably enforce
-all mandatory checks and invalidate stale review after head changes. Do not alter
-protection rules; otherwise use the exact-head merge only after all gates pass.
+Auto-merge is eligible only when verified server-side branch protection/rulesets
+enforce every applicable gate, including required checks, stale-review
+invalidation, closure of blocking feedback, required human review, and any
+task-card/maintainer merge prohibition or restriction. A green check set or
+stale-review rule alone is insufficient. Do not change repository protection. If
+any applicable gate cannot be proven enforced, auto-merge is ineligible; use
+guarded exact-head manual merge only after all gates pass and exact-PR merge
+authority exists.
 After merge, start another task only if the original authorization explicitly covers
 multiple deliveries and budget remains. This is harness process guidance, not a new
 product runtime capability.
