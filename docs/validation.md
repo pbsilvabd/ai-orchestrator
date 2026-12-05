@@ -2633,3 +2633,36 @@ Claim: the observed runtime trials support direct leaf dispatch, model escalatio
 publication recovery and receipt reuse under unchanged controls. They do not prove
 universal convergence, hard server-side merge enforcement, unlimited autonomous
 execution, or a real delegation through the AI Orchestrator product.
+
+## Harness: preserve merge and critical-routing gates — 2026-12-05
+
+Executed on Windows x64, Node.js v24.22.1 (fnm).
+Date: 2026-12-05.
+
+The independent [HAM-01/HAM-02 report](https://github.com/pbsilvabd/ai-orchestrator/pull/54#issuecomment-7441656686)
+at `d688740` found two installation-policy regressions. Both are corrected in
+the existing local skill/coordinator. In the A→B lease-rejection walkthrough,
+reconciliation and separately authorized review/CI may continue, but a second
+merge invocation requires fresh user authorization. All eight mandatory critical
+categories route to critical review before dispatch, even when unambiguous;
+unavailable critical review has no routine fallback. These are static policy
+walkthroughs, not live unauthorized-merge experiments.
+
+Focused assertions passed (exit 0). The first checker attempt exited 1 because
+it recognized only "no routine fallback", not the skill's equivalent "never use
+a routine fallback"; the corrected checker accepts both and preserves the gate.
+Permission blocks and step limits are unchanged. Updated SHA-256 values:
+
+| Local file | Corrected SHA-256 |
+| --- | --- |
+| `agents/harness/loop-merge.md` | `0FA540E283655A99F209948D58602953FAD049B214206C0B29D1CCC88048CABB` |
+| `skills/task-review/SKILL.md` | `59023E151D00E38A1A0FB2CC85E1E17E81040628A2DDA27C56E04932FD418FD1` |
+
+The other four global hashes remain as recorded above. Original snapshots and
+review-1 snapshots are preserved. No retired round cap was restored.
+
+Evidence level: static instruction checks only. Not rerun: product suite/demo,
+runtime fixture, pinned-host and deployment/live gates (no executable change).
+Claim: the correction preserves the original lease-authorization and categorical
+critical-review requirements; independent delta review and final-head CI remain
+separate gates, recorded on GitHub.

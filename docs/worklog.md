@@ -2217,3 +2217,27 @@ Template:
   existing no-live/no-infrastructure boundaries remain binding.
 - Format adaptation: runtime trials and external config hashes are summarized
   in the existing validation entry, without adding another document layer.
+
+## 2026-12-05 — Harness: preserve merge and critical-routing gates
+
+- Branch: `maintenance/harness-adaptive`.
+- Scope: mandatory HAM-01/P1 and HAM-02/P2 corrections from the independent
+  PR #54 review; local installation and append-only evidence only.
+- Steps:
+  1. Published the complete original critical verdict through an attributed
+     parent relay after the read-only reviewer could not create its body file.
+  2. Restored fresh user authorization, review and CI after an actual rejected
+     head lease. Existing authority may still cover reconciliation/validation,
+     but not another merge attempt.
+  3. Restored mandatory critical routing for security, credentials,
+     provider/network, authorization, lifecycle/persistence, contract, budget
+     and merge-policy changes, with no routine fallback.
+- Files: `docs/worklog.md`, `docs/validation.md`; external existing
+  `agents/harness/loop-merge.md` and `skills/task-review/SKILL.md`.
+- Validation: focused static category/lease assertions passed after correcting
+  the checker to accept equivalent "never use a routine fallback" wording.
+  Both self-review objectives inspected the changed authority paths and
+  preservation of adaptive recovery; no optional findings were corrected.
+  Product suite/demo and runtime fixture were not rerun (unchanged).
+- Follow-up: independent delta verification of the two local changes and this
+  receipt; current-head CI remains required before the authorized PR #54 merge.
