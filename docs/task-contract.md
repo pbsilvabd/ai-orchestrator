@@ -155,6 +155,9 @@ Result: `{ schemaVersion, taskId, status: "queued", acceptedAt, idempotentReplay
   reach; that deployment boundary remains `not_run` under #46 and live composition stays
   closed. Positive software cryptographic tests use real `ssh-keygen -Y sign/verify` with
   disposable temporary keys; they are not maintainer-identity or deployment evidence.
+- Admission and trusted `worker.validateSubmission` callbacks are synchronous contracts:
+  a returned Promise or thenable is refused as `internal` before persistence, and its
+  rejection is observed so it cannot escape as an unhandled rejection.
 - `approval.limits.maxRequests` is the signed ceiling for the independently configured
   relay, gateway and worker-guard request caps; it is not a `TaskRequest.limits` field.
   The trusted composition requires the signed gate to bind the exact effective cap.
@@ -167,7 +170,9 @@ Result: `{ schemaVersion, taskId, status: "queued", acceptedAt, idempotentReplay
 - A successful admission MUST return an object with `admitted: true` and a callable
   `revalidate` bound to that task; `false`, `true`, `undefined`, `null`, or an object
   lacking the verifier are refused before persistence. The returned receipt is a **trusted
-  in-memory receipt** (never persisted, never in task text). The scheduler re-checks it
+  in-memory receipt** (never persisted, never in task text). Its `revalidate` method must
+  also be synchronous: any Promise or thenable, whether it resolves or rejects, is refused
+  and any rejection is observed. The scheduler re-checks it
   synchronously **twice**: once before the dispatch reservation/workspace, and **again just
   before `runSubprocess`** (after `createTaskWorkspace` and `worker.prepare`, so a slow or
   blocking prepare cannot pass the approval deadline or host drift), re-asserting approval

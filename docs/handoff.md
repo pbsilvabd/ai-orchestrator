@@ -1,6 +1,27 @@
-# Continuation point - 2026-11-28
+# Continuation point — 2026-12-05
 
-## FIX48 propagation checkpoint
+## B31 current correction checkpoint
+
+Remote `main` is `e8f1c2c`; B30/#45 is OPEN/DRAFT at `928517005b12ed5f59d05ad5a38a3c4f1af61436`.
+B31/#51 resumed OPEN/DRAFT at `e1a08d4388945362e555ec3786e50c7fe60ac394`, based on B30.
+The B31 correction integrates the freshly fetched #45 tip without retargeting or
+rebasing either PR. The target correction rejects Promise/thenable admission and
+revalidation results synchronously and observes rejections; pre-reservation refusal
+stays cancelled with no attempt, post-reservation refusal stays blocked with its
+attempt and no replay. B31's software/FIDO2 profiles remain explicit; neither profile
+opens live use.
+
+The current combined tree passed focused and full default/serial tests and the demo
+locally. Check the published SHA on #51; the prior review/CI and FIX48 repeated
+campaign apply only to their recorded SHAs. The #48 correction is propagated, but
+does not establish #46 compartment composition or deployment. Keep #51 draft for
+coordinator-led independent exact-head review/CI. Do not retarget, merge, or claim
+readiness in this correction.
+
+Remote main `e8f1c2c` includes #52/#53 maintenance updates. B20/#43 remains blocked
+with no real worker-produced project diff; M2b/M3 acceptance is unchanged.
+
+## Historical FIX48 propagation checkpoint (2026-11-28)
 
 The FIX48 correction is now in B30/#45. Its CI passed at code head `784cdb4`
 (five original default-concurrency samples per OS; run `46109110028`) and at
@@ -35,7 +56,7 @@ signer/worker isolation are not
 established. See the
 [reassessment](project-reassessment-2026-11-22.md) for the evidence/disposition table.
 
-## Next action: keep drafts and proceed with remaining B31/#46 gates
+## Historical next action (2026-11-28; superseded above)
 
 1. B31 is published as draft [PR #51](https://github.com/pbsilvabd/ai-orchestrator/pull/51),
    stacked on B30 head `67acd78d`. On resumption (2026-11-27), remote head `5a0a34f`

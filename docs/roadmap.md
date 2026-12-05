@@ -1,6 +1,6 @@
 # Roadmap — delegated workers, tested through our own development
 
-Updated 2026-11-28. Milestones follow dependencies and evidence, not promised dates.
+Updated 2026-12-05. Milestones follow dependencies and evidence, not promised dates.
 The maintainer owns scope and permissions; the primary LLM supervises delegated work.
 
 ## Product objective
@@ -23,8 +23,8 @@ See [ADR-006](adr/006-worker-service.md).
 
 ## Where we are
 
-Current remote baseline: `f61e5e1`; B12–B19, B29/#44 and the 2026-11-22
-reassessment are merged. B30/#45 is draft, merged with main, with fixture/pinned
+Current remote baseline: `e8f1c2c`; B12–B19, B29/#44, FIX48/#52 and the
+maintenance updates are merged. B30/#45 is draft, merged with main, with fixture/pinned
 host evidence and partial VM/network observations, **not** a completed deployed
 service path; the earlier `a4f3954` green Windows/Ubuntu CI (`43806088953`) is
 historical and not current-head acceptance. Its independent review requested
@@ -47,8 +47,10 @@ local default/focused tests pass there. Published head `072294b` passed exact-he
 campaign `46110919272`: five samples per OS at common merge SHA `6dc21dd`, all
 exit 0 with 458 tests, 453 pass, 0 fail and five existing skips. The prior B31
 independent review is bound to `999a0e1`, not this later head.
-B31 stays draft/incomplete. #46 deployable composition and signer/worker isolation
-remain open; live use remains closed.
+B31 remains draft; the latest B30 synchronous-verifier correction is integrated
+and the combined tree passes the local fixture matrix. Earlier FIX48 campaign receipts and B31
+review are SHA-specific. #46 compartment-aware composition and signer/worker
+isolation remain unimplemented/unverified; live use remains closed.
 Continuation test head `999a0e1` has green exact-head Windows/Ubuntu CI and
 [independent review](https://github.com/pbsilvabd/ai-orchestrator/pull/51#issuecomment-7209875814)
 with no uncorrected B31 finding; the reviewer-identified FIDO2 test-evidence weakness
@@ -105,7 +107,7 @@ authenticate clients. The new objective does not imply these features already ex
 | M2a — Contract and reuse decision | Complete (2026-11-02) | Normative [task contract](task-contract.md), [ADR-007](adr/007-task-contract.md), pinned reuse table and a bounded M2b plan |
 | M2b — One-worker delegation MVP | B12–B19 merged; B17 technical fixture evidence available, explicit milestone reconciliation pending | A real compatible client submits a task, receives an ID, polls status and retrieves a result from one worker; duplicate submission, cancellation and uncertain restart tested |
 | M2c — Safe model fallback in a worker | Pending; depends on M2b | Controlled 429, two failing models, restart, failure after effects and safe return to preferred model validated in the executor |
-| M3 - First self-development task | Blocked draft B20/#43; B29 merged fixture-only; B30/#45 fixture implementation and stacked B31 software-signature profile work; deployment/composition #46 and test stability #48 remain open; the selected software SSHSIG positive path is tested only with disposable local keys, not a provisioned operator key; real deployment, signer/worker isolation and live activation remain `not_run` under ADR-009/010; FIDO2 dry run remains `not_run` and is required only if that optional profile is selected; bounded catalog GETs at `8e358a4` and `2026-11-15T19:14:36Z` are dated snapshots, not repeated | Primary LLM delegates a real repository task; one authorized worker returns a scoped diff, test evidence and report; human review before merge |
+| M3 - First self-development task | Blocked draft B20/#43; B29 merged fixture-only; B30/#45 fixture implementation and stacked B31 software-signature profile work; FIX48 correction propagated, but deployment/composition #46 remains open; the selected software SSHSIG positive path is tested only with disposable local keys, not a provisioned operator key; real deployment, signer/worker isolation and live activation remain `not_run` under ADR-009/010; FIDO2 dry run remains `not_run` and is required only if that optional profile is selected; bounded catalog GETs at `8e358a4` and `2026-11-15T19:14:36Z` are dated snapshots, not repeated | Primary LLM delegates a real repository task; one authorized worker returns a scoped diff, test evidence and report; human review before merge |
 | M4 — Memory and continuity | Planned; depends on M3 | Evaluate ai-memory reuse; retrieve decisions and pending work across sessions without using semantic memory as execution authority |
 | M5 — Routing and multiple workers | Planned; depends on M3 and M2c | Capability/cost routing, bounded concurrency, task-level budgets, isolated workspaces and review workers validated against a baseline |
 | M6 — Broader clients and release | Future; depends on M4/M5 | Tested client/platform matrix, authenticated remote access where supported, reproducible installation and release evidence |
@@ -166,8 +168,8 @@ See [Definition of Done](definition-of-done.md).
 
 ## M2b plan (bounded, in order)
 
-Current remaining sequence: **B31 publication/review, #46 compartment composition
-and #48 test stability → one deployment evidence campaign → B30 final review →
+Current remaining sequence: **B31 exact-head CI/review, #46 compartment composition
+→ one deployment evidence campaign → B30 final review →
 B20**. B17/M2b fixture acceptance reconciliation
 can proceed independently now, without hardware/live gates. B14–B19 are already
 merged. The original ordered build plan below is retained as delivery history,
