@@ -2457,3 +2457,98 @@ The raw result records and aggregate summaries were inspected in the job logs.
 Both platform jobs and fallback demos succeeded; both demos returned 429 then
 200. Run metadata confirms success at the PR head above. This documents the
 receipt-head campaign; run `46108300145` remains the final-code-head campaign.
+
+## H03 follow-up: autonomous delivery coordination — 2026-11-28
+
+Executed on Windows; architecture was not captured. Node.js was not available on
+PATH (`node --version` returned “node is not recognized”).
+Date: 2026-11-28.
+
+| Command | Purpose | Result | Exit code |
+| --- | --- | --- | --- |
+| `git diff --check` | Check changed instruction/documentation whitespace | no output | 0 |
+
+Result: `git diff --check` produced no whitespace errors. The attempted Node
+version query failed because Node was not recognized; no Node-based test or demo
+is claimed.
+
+Evidence level: Not applicable — this documentation-only whitespace check does
+not demonstrate any functional or OpenCode runtime evidence class.
+
+Not rerun: `node --test` (Node unavailable on PATH; no functional code changed);
+`node examples/fallback-demo.mjs` (same); `integration/opencode-smoke.mjs`
+(requires the pinned external binary); OpenCode debug config/agents (CLI not
+available on PATH; no runtime reload was tested).
+
+Claim: This entry supports that the tracked diff passed `git diff --check`.
+It does not support product test behavior or OpenCode runtime/config resolution.
+
+## H03 correction 1 — authority, review budget and merge gates — 2026-12-05
+
+Environment: Windows; architecture and Node.js availability were not established.
+Branch: `maintenance/harness-alignment`; PR #53. Base:
+`04c6e5f80d4a54a20203922fd8ee259419dd069c`. Corrected starting head:
+`882c443308d2e896c89649cd34a407af27917532`.
+
+| Command | Purpose | Result | Exit code |
+| --- | --- | --- | --- |
+| PowerShell relative-Markdown-link check over the five changed instruction/evidence files | Verify local link targets in corrected documentation | 19 links checked, 0 broken | 0 |
+| `git diff --check` | Whitespace check on complete correction diff | no output | 0 |
+| `git diff --name-status <base>..<starting-head>` | Reconcile H03-05 original tracked path set | 14 paths, matching the consolidated worklog list | 0 |
+
+The link check verifies local targets only, not rendered anchors. Node and Python
+were unavailable on PATH (the `node` lookup returned no command; `python --version`
+returned command-not-found/Store alias exit 9009). Consequently `node --test` and
+`node examples/fallback-demo.mjs` were not run; no runtime validation is claimed.
+CI at the starting head is historical and does not validate this corrected head.
+Original H03 OpenCode runtime/debug validation remains `not_run`.
+
+Review: both executor self-review objectives were performed on this correction
+diff. The canonical checkpoint records two of three review dispatch attempts
+consumed and correction 1/2 reserved/underway. The final independent review
+attempt remains reserved and was not dispatched here.
+The corrected merge-policy text makes auto-merge ineligible absent demonstrated
+server-side enforcement of all applicable gates; the original reviewer reported
+that #53's main branch was unprotected with no applicable rules. No protection
+settings were changed. This correction does not authorize merge.
+
+Evidence level: documentation content/link and whitespace checks only. No product
+test, integration or current-head CI claim is made.
+
+## H03 correction 2: budget exhaustion and reserved phases — 2026-12-05
+
+Executed on Windows; Node.js v24.22.1 via `fnm exec --using=24.22.1`.
+Date: 2026-12-05.
+
+| Command | Purpose | Result | Exit code |
+| --- | --- | --- | --- |
+| `fnm exec --using=24.22.1 node --version` | Confirm the existing supported Node runtime for content validation | `v24.22.1` | 0 |
+| `fnm exec --using=24.22.1 node $env:TEMP\h03-budget-matrix-check.mjs` | Check required budget/authority cases and standard-versus-exception wording in both protocols | 8 explicit assertions passed | 0 |
+| `fnm exec --using=24.22.1 node $env:TEMP\h03-links-check.mjs` | Validate relative links and local anchors in the four changed Markdown files | 14 links/anchors checked, 0 broken | 0 |
+| `git diff --check` | Check complete correction diff whitespace | no output | 0 |
+
+The content assertions cover (a) corrections 2/2 with remaining reviews:
+authorized/reserved review proceeds but another correction cannot be reserved;
+(b) review dispatches at their applicable maximum with remaining corrections:
+authorized/reserved correction proceeds but no new review dispatch can be
+reserved; (c) an operation reserved before exhaustion can finish; (d) neither
+exhausted budget allows new work consuming it; and phase-specific authority
+remains required. They also check the PR-only exception does not change the
+standard three-dispatch limit. Commands ran with native exit codes captured
+immediately; temporary checker files were removed after execution.
+
+Earlier correction-1 link result (19 targets), 14-path inventory and prior CI/
+review evidence are historical at their explicitly recorded SHA only. They do
+not validate this correction-2 head. Plain `node` was unavailable; the existing
+fnm-managed Node 24.22.1 runtime was used without changing global settings.
+
+Evidence level: documentation content/link/whitespace checks only; no product
+behavior or integration evidence is added.
+
+Not rerun: `node --test` and `node examples/fallback-demo.mjs` (documentation
+only; executable behavior unchanged); OpenCode smoke/debug and external
+integration gates (outside this documentation correction).
+
+Claim: These checks support the stated H03-06 budget/authority wording and
+changed-document links at the correction-2 tree. They do not establish
+independent approval, CI, product behavior or merge eligibility.

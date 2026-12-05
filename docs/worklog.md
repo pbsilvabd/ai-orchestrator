@@ -2063,3 +2063,105 @@ Template:
 - Follow-up: verify the resulting head's exact-head CI and independent
   re-review; do not infer approval from an earlier SHA. Keep #52 OPEN/DRAFT
   while any blocking finding remains.
+
+## 2026-11-28 — H03 follow-up: autonomous delivery coordination
+
+- Branch: `maintenance/harness-alignment`; PR #53.
+- Scope: documentation and existing global harness instructions; no executable
+  product behavior, tests, contracts, or security policy changed.
+- Steps:
+  1. Backed up the six existing global instruction files to
+     `C:\Users\paulo\AppData\Local\Temp\opencode\harness-autonomous-delivery-backup-2026-11-28`
+     and verified each SHA-256 against its source before editing.
+  2. Updated `C:\Users\paulo\.config\opencode\agents\harness\build.md`,
+     `agents\harness\loop-merge.md`, `commands\loop-merge.md`,
+     `commands\review-merge.md`, `commands\critical-review-merge.md` and
+     `skills\task-review\SKILL.md` for automatic coordinator handoff, one bounded
+     CI watch, parallel independent review, exact-head rechecks, protected
+     auto-merge conditions and serial continuation only under multi-delivery
+     authorization.
+  3. Updated repository delivery/review/DoD instructions to match, retaining the
+     two-correction-round budget and all product gates.
+  4. Adapted the validation record to identify documentation-only checks as not
+     applicable to the repository's functional evidence-level table; no runtime
+     claim is made.
+- Files: `.agents/skills/orchestrator-task/SKILL.md`, `AGENTS.md`,
+  `docs/definition-of-done.md`, `docs/pr-review.md`, `docs/task-execution.md`,
+  `docs/worklog.md`, `docs/validation.md`.
+- Validation: `git diff --check` → no output, exit 0 on the completed tracked
+  diff. `node --version` was attempted but `node` was not recognized; no Node
+  tests or demo were run.
+  OpenCode runtime debug was not rerun. Global files are outside the Git worktree;
+  their paths are listed in Steps rather than the repository-relative Files field.
+- Follow-up: complete authorized review/CI/merge gates for PR #53 at its exact
+  head; do not touch unrelated PRs or start H05.
+
+## 2026-12-05 — H03 correction 1: authority, review budget and merge gates
+
+- Branch: `maintenance/harness-alignment`; PR #53; base
+  `04c6e5f80d4a54a20203922fd8ee259419dd069c`; corrected starting head
+  `882c443308d2e896c89649cd34a407af27917532`.
+- Scope: the five assigned H03 blockers only; documentation/instructions and
+  append-only evidence. No product behavior, contract, protection setting or
+  unrelated work changed.
+- Steps: conditioned coordinator transitions on phase-specific authority;
+  clarified that publish-only permission ends at the PR receipt while separately
+  authorized review proceeds without an unnecessary prompt; required independent
+  new-SHA review for policy-fixing documentation corrections; counted every
+  reserved review dispatch including runtime-denied pre-child attempts; and
+  required proven enforcement of every applicable gate for auto-merge. The
+  corrected rule disallows auto-merge when protection/rules are absent or a
+  task-card/maintainer gate prohibits it; guarded exact-head manual merge remains
+  conditional on all gates and authority.
+- H03-05 reconciliation: the prior entry above is preserved unchanged. Its
+  original seven-path Files list is supplemented here, append-only, with the
+  seven omitted repository paths:
+  `.agents/skills/orchestrator-review/SKILL.md`,
+  `.github/pull_request_template.md`, `docs/core-rules.md`,
+  `docs/templates/README.md`,
+  `docs/templates/handoff-update-template.md`,
+  `docs/templates/validation-entry-template.md`, and
+  `docs/templates/worklog-entry-template.md`. Together with the prior entry's
+  seven paths, these are the complete 14 tracked paths in the original
+  base-to-starting-head diff. The correction changed five of those 14
+  (`.agents/skills/orchestrator-task/SKILL.md`, `docs/pr-review.md`,
+  `docs/task-execution.md`, `docs/worklog.md`, and `docs/validation.md`).
+- Review/evidence: implementation/authority-path self-review and completed
+  correction-diff/acceptance self-review performed; independent review remains
+  reserved and was not dispatched. Prior CI at `882c443` is historical only;
+  a new head requires new CI. Original H03 host/runtime evidence remains
+  `not_run`.
+- Validation: recorded in the H03 correction entry in `docs/validation.md`;
+  results are limited to checks actually executed on this corrected tree.
+- Follow-up: publish the authorized correction to PR #53, then stop for the
+  reserved independent review; no merge or ready transition is authorized here.
+
+## 2026-12-05 — H03 correction 2: budget exhaustion and reserved phases
+
+- Branch: `maintenance/harness-alignment`; PR #53; base
+  `04c6e5f80d4a54a20203922fd8ee259419dd069c`; starting head
+  `820f2ab4c666cffdb8d5625fa938d864774c6add`.
+- Scope: H03-06 only; review/correction budget and phase authority protocol
+  wording plus append-only evidence. No unrelated task, permission, contract,
+  lifecycle or trust boundary changed.
+- Steps:
+  1. Clarified in `docs/pr-review.md` that exhaustion bars only new operations
+     consuming that budget, preserves already reserved/authorized phases and
+     phase-specific authority, and leaves the standard three-dispatch limit
+     unchanged outside an expressly scoped PR exception.
+  2. Aligned `docs/task-execution.md` and explicitly described the correction-
+     maxed/reviews-available and review-maxed/corrections-available cases.
+  3. Validated the requested matrix: cross-phase authorized work may proceed if
+     its budget and authority permit; previously reserved work may finish; no
+     new operation consuming an exhausted budget may be reserved.
+- Files: `docs/pr-review.md`, `docs/task-execution.md`, `docs/worklog.md`,
+  `docs/validation.md`.
+- Validation: exact commands and outcomes are in the appended H03 correction 2
+  section of `docs/validation.md`. Prior 19-target link and 14-path inventory
+  results remain attributable only to correction 1's starting head; prior CI
+  and review evidence likewise does not validate this new head.
+- Review: both self-review objectives completed for this docs-only change.
+  Independent review was not dispatched. The reserved independent review of
+  the published corrected SHA remains next; no additional dispatch is made here.
+- Follow-up: publish only this authorized correction, reply to H03-06 with SHA
+  and evidence, then stop for independent review. Do not merge or mark ready.
