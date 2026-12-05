@@ -4617,3 +4617,51 @@ local cryptographic/refusal fixtures. This task's fixture-only acceptance does n
 require genuine hardware-positive FIDO2 or deployed #46 isolation. Those, operator
 key provisioning, pinned-host deployment, provider/catalog operations and live
 inference were not run; live remains closed.
+
+## B31 KRL and listener-fixture corrections — 2026-12-05
+
+Executed on Windows x64, Node.js 24.22.1 (fnm).
+
+Date: 2026-12-05.
+
+The corrected code was committed locally at `b5187c4e560d458840a1f2b6cae93b58d0b95259`,
+with a clean worktree during the five-sample campaign. PR #51 was still remote
+head `dba11d2a8fb4e9b53da890df869abf2d612b5d7f`, base
+`928517005b12ed5f59d05ad5a38a3c4f1af61436`; the corrections below had not yet
+been published at this checkpoint.
+
+| Command | Purpose | Result | Exit code |
+| --- | --- | --- | --- |
+| `gh api repos/pbsilvabd/ai-orchestrator/actions/runs/47580866406/jobs --jq '.jobs[] | {name,status,conclusion,head_sha}'` | Reconcile the prior exact-head CI result | Windows SUCCESS, Ubuntu FAILURE, both bound to old head `dba11d2a8fb4e9b53da890df869abf2d612b5d7f` | 0 |
+| `fnm exec --using 24.22.1 node --test test/live-approval.test.mjs test/live-approval-service.test.mjs test/free-listeners.test.mjs test/free-listeners-authority.test.mjs test/free-provider.test.mjs` | Verify signature/KRL refusal and listener fixtures | 92 pass / 0 fail / 0 skip | 0 |
+| `fnm exec --using 24.22.1 node --test` | Full default-concurrency regression suite | 472 total / 467 pass / 0 fail / 5 skip | 0 |
+| `fnm exec --using 24.22.1 node --test --test-concurrency=1` | Full serial regression suite | 472 total / 467 pass / 0 fail / 5 skip | 0 |
+| `fnm exec --using 24.22.1 node examples/fallback-demo.mjs` | Check the documented local fallback demo | `mock/preferred` 429, then `mock/local` 200 | 0 |
+| `fnm exec --using 24.22.1 node scripts/repeat-default-suite.mjs` | Initial diagnostic campaign during code edits | Not certifying: samples returned 0, 1, 0, ENOENT, 0 and the runner detected the checkout changed during the campaign | 1 |
+| `fnm exec --using 24.22.1 node scripts/repeat-default-suite.mjs 5` | Repeat on a clean, unchanged correction commit | 5/5 passed; each sample 472 total / 467 pass / 0 fail / 5 skip, clean and unchanged at `b5187c4` | 0 |
+| `git diff --check` | Check the final documentation delta for whitespace errors | Clean | 0 |
+
+Result: the focused and complete suites passed locally. The clean repeated
+campaign certified five Windows default-concurrency samples at the local code
+commit. The earlier in-edit attempt is retained as a failed diagnostic, not
+counted as evidence. Independent review of the prior CI report identified
+Ubuntu sample 2's `free listeners require distinct fixed ports` failure:
+`test/free-listeners.test.mjs` released each ephemeral reservation before
+requesting the next. The correction reserves all three simultaneously. The
+prior Windows job passed; neither result applies to the corrected head.
+
+Evidence level: Unit — Policy decisions and input normalization; does not
+demonstrate the host, the network or production persistence. This covers
+KRL-enforced approval fixtures and the test-only distinct-port allocation; it
+does not demonstrate deployed signer isolation, production networking or live use.
+
+Not rerun: pinned OpenCode integration (outside this correction); corrected-head
+GitHub CI and independent critical delta review (to follow publication); deployed
+#46 isolation, FIDO2 hardware-positive signing, provider/catalog requests and live
+inference (not authorized and outside B31 fixture acceptance).
+
+Claim: this entry supports local fail-closed KRL verification and stable Windows
+default/serial fixture suites at code commit `b5187c4`, based on the listed
+commands. It does not support corrected-head GitHub CI, independent review,
+deployment, or live activation; those require fresh exact-head evidence and the
+separate B30 gates.

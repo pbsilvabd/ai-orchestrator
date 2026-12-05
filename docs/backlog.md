@@ -1,9 +1,10 @@
 # Agent backlog — execution contracts
 
-Verified 2026-12-05: remote main `e8f1c2c` includes B12–B19, B29/#44, FIX48/#52
-and the harness maintenance updates. B30/#45 was verified draft at `9285170`;
-B31/#51 remains draft, stacked on B30 and integrating that exact correction.
-Both remain incomplete and unmerged. B20/#43 remains the blocked M3 draft. See the
+Verified 2026-12-05: remote main `85cd51e` includes B12–B19, B29/#44, FIX48/#52
+and merged harness maintenance PR #54. B30/#45 remains draft at `9285170`.
+B31/#51 remains draft, stacked on B30; its correction addresses mandatory
+KRL verification and the inherited listener-fixture port race. Exact-head CI and
+independent critical re-review remain gates. B20/#43 remains the blocked M3 draft. See the
 [reassessment](project-reassessment-2026-11-22.md) for the full inventory and
 GitHub disposition; do not treat a merged fixture task as live-provider support.
 
@@ -124,7 +125,7 @@ A merged card is retained as regression/review guidance, not new work.
 | [B29 - Prepare one anonymous free OpenCode worker](tasks/B29.md) | P2 | Merged #44 at `11fcb42`, fixture-only | B30 owns live redirect/egress gate |
 | [B30 - Relay, gateway and signed approval](tasks/B30.md) | P1 | Draft #45 at `9285170`; FIX48 propagated; synchronous-verifier correction present; still not accepted | Stacked B31, #46 implementation/review/deployment gates |
 | [FIX48 - Default-concurrency test stability](tasks/FIX48.md) | P1 | Merged #52; prior #45/#51 campaigns passed five samples per OS; seven paths match on the current stack | Check the current stack at its own heads |
-| [B31 - Explicit software SSH approval profile](tasks/B31.md) | P1 | Draft PR #51; current #45 tip integrated and B31 local fixture matrix passes | Exact-head CI and independent review; #46 remains a live-use gate |
+| [B31 - Explicit software SSH approval profile](tasks/B31.md) | P1 | Draft PR #51; exact #45 tip integrated; KRL and fixture-port review corrections pass local focused/full suites and five Windows default samples | Verify published corrected head; exact-head CI and independent critical re-review; #46 remains a live-use gate |
 | [B20 - First supervised use on this project](tasks/B20.md) | P2 | Blocked draft #43; no real worker diff | M2b reconciliation and supported authorized real path; no duplicate PR |
 | B27 - CI foundation ([#33](https://github.com/pbsilvabd/ai-orchestrator/pull/33)) | P2 | Unmerged; conflicts with main; old green checks are not current-base acceptance | Refresh RFC #32 and implementation on current main |
 | B28 - Expanded CI gates ([#34](https://github.com/pbsilvabd/ai-orchestrator/pull/34)) | P3 | Blocked; conflicts; macOS cancelled and smoke skipped at inspected head | B27 merged first; narrow to declared platform/coverage goals |

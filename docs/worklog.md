@@ -3436,3 +3436,39 @@ Template:
 - Follow-up: hand the exact published draft to the coordinator for independent
   review and CI. No hardware-positive FIDO2, #46 deployment/isolation, operator
   key, pinned-host integration, provider/catalog, network-policy or live use run.
+
+## 2026-12-05 — M3 preparation: B31 KRL and CI-fixture corrections
+
+- Branch: `task/B31-software-approval`, correction commit `b5187c4` on top of
+  the integrated B30 target `9285170`; PR #51 remains draft.
+- Scope: code, tests and docs. Required KRL revocation enforcement for B31's
+  software signature and deterministic test-only port allocation; no production
+  listener policy, deployment, provider, credential or live behavior changed.
+- Steps:
+  1. Read the complete independent critical review at PR #51 comment
+     `7447437016` and reconciled its exact base/head and the failed Ubuntu job.
+  2. Required a nonempty KRL path in the admission factory and verifier and
+     always passed `-r` to `ssh-keygen -Y verify`.
+  3. Added real disposable-key cases for omitted, empty, unreadable, revoking
+     and non-revoking KRLs, including service refusal with zero task or claim.
+  4. Kept three ephemeral listener-port reservations open together until all
+     distinct ports were assigned; left production collision and cleanup
+     assertions unchanged.
+  5. Updated the normative contract, ADR-010, B31 correction history, backlog,
+     roadmap, handoff and validation evidence.
+- Files: `src/live-approval.mjs`, `test/live-approval.test.mjs`,
+  `test/live-approval-service.test.mjs`, `test/free-listeners.test.mjs`,
+  `test/free-listeners-authority.test.mjs`, `test/free-provider.test.mjs`,
+  `docs/task-contract.md`, `docs/adr/010-live-egress-and-approval.md`,
+  `docs/tasks/B31.md`, `docs/backlog.md`, `docs/roadmap.md`,
+  `docs/handoff.md`, `docs/validation.md`, `docs/worklog.md`.
+- Validation: focused five-file suite 92/92; default and serial suites each
+  472 total / 467 pass / 0 fail / 5 skips; demo 429 then 200; clean Windows
+  five-sample default campaign 5/5 at `b5187c4`, every sample 472/467/0/5
+  with an unchanged clean checkout; `git diff --check` clean. Exact corrected-head
+  CI and independent delta review remain pending; details and the invalidated
+  mid-edit campaign are in `docs/validation.md`.
+- Follow-up: publish the corrected #51 branch, verify its exact remote head,
+  then obtain current-head Windows/Ubuntu CI and independent critical delta
+  review before any conditional merge. Keep #51 draft and live use closed until
+  every task gate is satisfied.

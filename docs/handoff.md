@@ -1,25 +1,34 @@
 # Continuation point — 2026-12-05
 
-## B31 current correction checkpoint
+## B31 current review-correction checkpoint
 
-Remote `main` is `e8f1c2c`; B30/#45 is OPEN/DRAFT at `928517005b12ed5f59d05ad5a38a3c4f1af61436`.
-B31/#51 resumed OPEN/DRAFT at `e1a08d4388945362e555ec3786e50c7fe60ac394`, based on B30.
-The B31 correction integrates the freshly fetched #45 tip without retargeting or
-rebasing either PR. The target correction rejects Promise/thenable admission and
-revalidation results synchronously and observes rejections; pre-reservation refusal
-stays cancelled with no attempt, post-reservation refusal stays blocked with its
-attempt and no replay. B31's software/FIDO2 profiles remain explicit; neither profile
-opens live use.
+Remote `main` is `85cd51ea2cc51d871cd31708a2f68360f7f1aca3` after the guarded
+merge of #54. B30/#45 remains OPEN/DRAFT at
+`928517005b12ed5f59d05ad5a38a3c4f1af61436`; B31/#51 remains OPEN/DRAFT,
+stacked on B30. The B31 branch contains the current #45 tip without retargeting,
+rebasing or separately merging `main`. It preserves the synchronous callback
+refusal correction: pre-reservation refusal cancels with no attempt; post-reservation
+refusal blocks with its attempt and no replay.
 
-The current combined tree passed focused and full default/serial tests and the demo
-locally. Check the published SHA on #51; the prior review/CI and FIX48 repeated
-campaign apply only to their recorded SHAs. The #48 correction is propagated, but
-does not establish #46 compartment composition or deployment. Keep #51 draft for
-coordinator-led independent exact-head review/CI. Do not retarget, merge, or claim
-readiness in this correction.
+Independent critical review of #51's integrated head found two blockers. The
+KRL bypass is corrected by requiring nonempty trusted KRL configuration and
+always supplying it to OpenSSH; service tests cover missing, empty, unreadable,
+revoking and valid non-revoking KRL behavior without unauthorized task/claim
+effects. The inherited listener fixture now reserves all three distinct ports
+concurrently before releasing them. The production collision refusal and cleanup
+assertions are unchanged. Local focused, default, serial, demo and five Windows
+default samples pass at code commit `b5187c4`. Verify the exact published branch
+head before relying on these receipts for exact-head gates.
 
-Remote main `e8f1c2c` includes #52/#53 maintenance updates. B20/#43 remains blocked
-with no real worker-produced project diff; M2b/M3 acceptance is unchanged.
+Next: verify the corrected remote #51 head, obtain exact-head Windows/Ubuntu CI
+and independent critical delta review, then conditionally merge only if all
+acceptance and authorization gates pass. The prior failed CI and review bind to
+`dba11d2` only. FIX48 propagation does not establish #46 compartment composition
+or deployment. Do not retarget or merge B30/#45 before B31 lands in its target.
+
+M2b/M3 acceptance is unchanged. B20/#43 remains blocked with no real
+worker-produced project diff. No live operation, credential provisioning or
+infrastructure change is authorized.
 
 ## Historical FIX48 propagation checkpoint (2026-11-28)
 

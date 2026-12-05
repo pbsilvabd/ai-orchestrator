@@ -23,8 +23,8 @@ See [ADR-006](adr/006-worker-service.md).
 
 ## Where we are
 
-Current remote baseline: `e8f1c2c`; B12–B19, B29/#44, FIX48/#52 and the
-maintenance updates are merged. B30/#45 is draft, merged with main, with fixture/pinned
+Current remote baseline: `85cd51e`; B12–B19, B29/#44, FIX48/#52 and the
+harness maintenance PR #54 are merged. B30/#45 is draft, merged with main, with fixture/pinned
 host evidence and partial VM/network observations, **not** a completed deployed
 service path; the earlier `a4f3954` green Windows/Ubuntu CI (`43806088953`) is
 historical and not current-head acceptance. Its independent review requested
