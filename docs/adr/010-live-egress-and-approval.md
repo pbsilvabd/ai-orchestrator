@@ -554,6 +554,10 @@ single-use admission, pre-spawn revalidation, egress policy or any live-activati
   profile selection. Schema-v1 artifacts are refused rather than silently migrated.
 - `software-ssh-ed25519-v1` accepts only ordinary Ed25519 SSHSIG verified by the real
   `ssh-keygen -Y verify` against the configured principal, namespace, allowlist and KRL.
+  A nonempty KRL path is mandatory in trusted service construction and standalone
+  verification; OpenSSH is always invoked with that KRL. Missing/empty configuration,
+  unreadable KRL data or a revoked key refuses before reservation. The KRL is protected
+  trusted configuration and must be maintained with the allowlist.
   It proves that the holder/use-authority of the allowlisted software private key signed
   the exact canonical bytes. It **does not** prove hardware possession, user presence or
   user verification, and it does not protect against compromise of the signing account or
@@ -573,6 +577,12 @@ single-use admission, pre-spawn revalidation, egress policy or any live-activati
   directory and real OpenSSH sign/verify commands over the canonical approval bytes. This
   requires no personal or hardware key and is cryptographic plumbing evidence only, not
   operator-key provisioning or deployment evidence.
+- Correction note (2026-12-05): independent review of integrated B31 head
+  `dba11d2a8fb4e9b53da890df869abf2d612b5d7f` found that an omitted KRL skipped revocation
+  checks. The verifier now requires and always passes a configured KRL; tests cover omitted,
+  empty, unreadable, non-revoking and revoking KRLs, including service refusal before task
+  persistence or claim. This restores the revocation invariant; it does not alter the two
+  explicit profiles or open live use.
 - B31 updates code, tests and the normative contract together. The FIDO2 and software
   profiles are both implemented with explicit trusted selection, but B30 remains fixture
   only; deployment, worker/signing-key separation, any fresh catalog authorization and

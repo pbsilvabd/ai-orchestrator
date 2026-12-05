@@ -178,13 +178,14 @@ function assertSignatureProfile(parsed, profile) {
 // Verify an SSHSIG over the exact approval bytes. The cryptographic verification is
 // delegated to `ssh-keygen -Y verify`; the selected profile is enforced independently.
 export function verifyLiveApproval({
-  approval, signature, allowedSigners, principal, krl = '', namespace = LIVE_NAMESPACE,
+  approval, signature, allowedSigners, principal, krl, namespace = LIVE_NAMESPACE,
   approvalProfile, now = Date.now(), sshKeygen = 'ssh-keygen',
 } = {}) {
   if (typeof approval !== 'object' || approval === null) fail('invalid_argument', 'approval is required');
   validateLiveApproval(approval, now);
   if (typeof signature !== 'string' || typeof allowedSigners !== 'string' ||
-      typeof principal !== 'string' || typeof namespace !== 'string' || typeof krl !== 'string')
+      typeof principal !== 'string' || typeof namespace !== 'string' ||
+      typeof krl !== 'string' || !krl.trim())
     fail('invalid_argument', 'signature, allowedSigners, principal, namespace and krl are required');
   if (principal !== approval.principal) fail('authorization_denied', 'approval principal does not match the signer');
   if (!LIVE_APPROVAL_PROFILES.includes(approvalProfile))
@@ -201,8 +202,8 @@ export function verifyLiveApproval({
   const sigFile = join(tmpdir(), `b30-approval-${randomUUID()}.sig`);
   try {
     writeFileSync(sigFile, signature, 'utf8');
-    const args = ['-Y', 'verify', '-f', allowedSigners, '-I', principal, '-n', namespace, '-s', sigFile];
-    if (krl) args.push('-r', krl);
+    const args = ['-Y', 'verify', '-f', allowedSigners, '-I', principal, '-n', namespace,
+      '-s', sigFile, '-r', krl];
     execFileSync(sshKeygen, args, { input: canonicalBytes, stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 1_048_576, windowsHide: true });
   } catch (error) {
     if (error.code === 'ENOENT') fail('unavailable', 'ssh-keygen is not available');
@@ -372,7 +373,7 @@ export function canonicalExecutablePath(path) {
 // and metadata, then reserve the approval ID. A software-profile signature proves key use,
 // not hardware presence/verification. The binding and ledger are never reached for a
 // refused signature.
-export function admitLiveApproval({ approval, signature, allowedSigners, principal, krl = '',
+export function admitLiveApproval({ approval, signature, allowedSigners, principal, krl,
   namespace = LIVE_NAMESPACE, requestHash, baseCommit, request, hostBinaryDigest,
   relayPolicyDigest, gatewayPolicyDigest, maxRequests = 12, metadata,
   approvalProfile,
@@ -402,11 +403,11 @@ export function liveRequestHash(payload) {
 // executable at `hostExecutable` (the same path the configured worker uses) both at
 // admission and again at pre-spawn revalidation, so a stale/foreign digest cannot pass. On
 // success the gate returns a trusted in-memory receipt with a `revalidate(now)` method.
-export function createSignedApprovalAdmission({ allowedSigners, principal, krl = '',
+export function createSignedApprovalAdmission({ allowedSigners, principal, krl,
   namespace = LIVE_NAMESPACE, relayPolicyDigest, gatewayPolicyDigest, maxRequests = 12, metadata, ledger,
   hostExecutable, sshKeygen = 'ssh-keygen', approvalProfile } = {}) {
   if (typeof allowedSigners !== 'string' || typeof principal !== 'string' ||
-      typeof namespace !== 'string' || typeof krl !== 'string' ||
+      typeof namespace !== 'string' || typeof krl !== 'string' || !krl.trim() ||
       typeof relayPolicyDigest !== 'string' || typeof gatewayPolicyDigest !== 'string' ||
       typeof sshKeygen !== 'string')
     fail('invalid_argument', 'signed approval admission requires allowedSigners, principal, namespace, krl, policy digests and sshKeygen');

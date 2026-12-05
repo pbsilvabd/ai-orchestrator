@@ -695,11 +695,15 @@ above). Live composition remains closed.
   cannot be combined with `fixtureEndpoint`; without it, live composition stays closed as
   before. Task text cannot choose ports, addresses, provider or model (unknown keys are
   refused by `submit_task`).
-- **Signed live approval** (`src/live-approval.mjs`) admits a live task only from a
-  strict canonical schema-v2 approval whose exact bytes carry a valid `ssh-keygen -Y verify`
-  SSHSIG under namespace `ai-orchestrator-live@pbsilvabd`, with a trusted explicit signature
-  profile exactly matching the signed profile, already valid and unexpired
-  (`issuedAt <= now < expiresAt`) with a positive lifetime of at most 15 minutes, zero-paid,
+ - **Signed live approval** (`src/live-approval.mjs`) admits a live task only from a
+   strict canonical schema-v2 approval whose exact bytes carry a valid `ssh-keygen -Y verify`
+   SSHSIG under namespace `ai-orchestrator-live@pbsilvabd`, with a trusted explicit signature
+   profile exactly matching the signed profile, and a required nonempty configured KRL passed
+   to every OpenSSH verification. Missing/empty KRL configuration is invalid; an unreadable
+   KRL or revoked signer fails verification before reservation or task persistence. The KRL
+   must be maintained as protected trusted configuration alongside the signer allowlist.
+   The approval must be already valid and unexpired
+   (`issuedAt <= now < expiresAt`) with a positive lifetime of at most 15 minutes, zero-paid,
   single-attempt, and bound to the canonical request hash, the resolved base commit, the
   relay and gateway policy digests and fresh (at most five minutes) zero-price metadata.
   The software Ed25519 profile makes no FIDO2 presence/verification claim; the separately

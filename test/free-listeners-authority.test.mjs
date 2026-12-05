@@ -164,9 +164,14 @@ function liveApprovalFor(f, plan) {
 
 // Real gate: disposable allowed-signers entry (not hardware-backed) and the composed digests.
 function realGate({ plan, dir, pubKey }) {
+  const otherKey = join(dir, 'non-revoked-key');
+  execFileSync(SSH, ['-q', '-t', 'ed25519', '-N', '', '-f', otherKey, '-C', ''], { windowsHide: true });
+  const krl = join(dir, 'non-revoking.krl');
+  execFileSync(SSH, ['-k', '-f', krl, `${otherKey}.pub`], { windowsHide: true });
   return createSignedApprovalAdmission({
     allowedSigners: writeAllowedSigners(dir, pubKey),
     principal: PRINCIPAL,
+    krl,
     relayPolicyDigest: plan.relayPolicyDigest,
     gatewayPolicyDigest: plan.gatewayPolicyDigest,
     maxRequests: plan.maxRequests,

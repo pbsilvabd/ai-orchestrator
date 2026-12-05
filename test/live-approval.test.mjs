@@ -162,43 +162,75 @@ test('B31-01: software Ed25519 SSHSIG positively verifies under the explicit sof
   const dir = mkdtempSync(join(tmpdir(), 'b30-ssh-'));
   t.after(() => rmSync(dir, { recursive: true, maxRetries: 10, retryDelay: 100 }));
   const { keyPath, pubKey } = generateKey(dir);
+  const other = generateKey(dir, 'non-revoked');
   const allowed = writeAllowedSigners(dir, PRINCIPAL, pubKey);
+  const krl = join(dir, 'non-revoking.krl');
+  ssh(['-k', '-f', krl, `${other.keyPath}.pub`]);
   const dataPath = join(dir, 'approval.json');
   const softwareApproval = approval({ signatureProfile: SOFTWARE_SSH_PROFILE });
   writeFileSync(dataPath, canonicalApprovalBytes(softwareApproval));
   const armored = sign(dir, keyPath, LIVE_NAMESPACE, dataPath);
   const result = verifyLiveApproval({ approval: softwareApproval, signature: armored,
-    allowedSigners: allowed, principal: PRINCIPAL, krl: '', approvalProfile: SOFTWARE_SSH_PROFILE,
+    allowedSigners: allowed, principal: PRINCIPAL, krl, approvalProfile: SOFTWARE_SSH_PROFILE,
     sshKeygen: SSH });
   assert.equal(result.verified, true);
   assert.equal(result.signatureProfile, SOFTWARE_SSH_PROFILE);
   assert.equal(result.flags, null, 'software SSHSIG does not claim hardware presence or verification');
 });
 
+test('SSHSIG verification requires a configured readable KRL and refuses omitted or empty paths', { skip: !hasSsh }, t => {
+  const dir = mkdtempSync(join(tmpdir(), 'b30-ssh-krl-'));
+  t.after(() => rmSync(dir, { recursive: true, maxRetries: 10, retryDelay: 100 }));
+  const { keyPath, pubKey } = generateKey(dir);
+  const allowed = writeAllowedSigners(dir, PRINCIPAL, pubKey);
+  const dataPath = join(dir, 'approval.json');
+  const artifact = approval({ signatureProfile: SOFTWARE_SSH_PROFILE });
+  writeFileSync(dataPath, canonicalApprovalBytes(artifact));
+  const signature = sign(dir, keyPath, LIVE_NAMESPACE, dataPath);
+  const options = { approval: artifact, signature, allowedSigners: allowed, principal: PRINCIPAL,
+    approvalProfile: SOFTWARE_SSH_PROFILE, sshKeygen: SSH };
+  assert.throws(() => verifyLiveApproval(options), /krl are required/);
+  assert.throws(() => verifyLiveApproval({ ...options, krl: '' }), /krl are required/);
+  assert.throws(() => verifyLiveApproval({ ...options, krl: '   ' }), /krl are required/);
+  assert.throws(() => verifyLiveApproval({ ...options, krl: join(dir, 'missing.krl') }),
+    /signature verification failed/);
+});
+
 test('B31-01: approval profile must match trusted configuration; no implicit downgrade', { skip: !hasSsh }, t => {
   const dir = mkdtempSync(join(tmpdir(), 'b30-ssh-'));
   t.after(() => rmSync(dir, { recursive: true, maxRetries: 10, retryDelay: 100 }));
   const { keyPath, pubKey } = generateKey(dir);
+  const nonRevoked = generateKey(dir, 'non-revoked');
+  const nonRevokingKrl = join(dir, 'non-revoking.krl');
+  ssh(['-k', '-f', nonRevokingKrl, `${nonRevoked.keyPath}.pub`]);
   const allowed = writeAllowedSigners(dir, PRINCIPAL, pubKey);
   const dataPath = join(dir, 'approval.json');
   const softwareApproval = approval({ signatureProfile: SOFTWARE_SSH_PROFILE });
   writeFileSync(dataPath, canonicalApprovalBytes(softwareApproval));
   const armored = sign(dir, keyPath, LIVE_NAMESPACE, dataPath);
   assert.throws(() => verifyLiveApproval({ approval: softwareApproval, signature: armored,
-    allowedSigners: allowed, principal: PRINCIPAL, approvalProfile: FIDO2_SSH_PROFILE, sshKeygen: SSH }),
+    allowedSigners: allowed, principal: PRINCIPAL, krl: nonRevokingKrl,
+    approvalProfile: FIDO2_SSH_PROFILE, sshKeygen: SSH }),
   /profile does not match trusted configuration/);
   assert.throws(() => verifyLiveApproval({ approval: approval(), signature: armored,
-    allowedSigners: allowed, principal: PRINCIPAL, approvalProfile: SOFTWARE_SSH_PROFILE, sshKeygen: SSH }),
+    allowedSigners: allowed, principal: PRINCIPAL, krl: nonRevokingKrl,
+    approvalProfile: SOFTWARE_SSH_PROFILE, sshKeygen: SSH }),
   /profile does not match trusted configuration/);
 });
 
 test('B31-01: signed-admission factory requires explicit trusted profile selection', () => {
+  let reservations = 0;
   const base = { allowedSigners: 'maintainer namespaces="x" ssh-ed25519 AAA',
-    principal: PRINCIPAL, relayPolicyDigest: 'd'.repeat(64), gatewayPolicyDigest: 'e'.repeat(64),
-    metadata: {}, ledger: { reserve() {} }, hostExecutable: join(tmpdir(), 'host-exe') };
+    principal: PRINCIPAL, krl: 'fixture.krl', relayPolicyDigest: 'd'.repeat(64), gatewayPolicyDigest: 'e'.repeat(64),
+    metadata: {}, ledger: { reserve() { reservations++; } }, hostExecutable: join(tmpdir(), 'host-exe') };
   assert.throws(() => createSignedApprovalAdmission(base), /explicit supported approvalProfile/);
   assert.throws(() => createSignedApprovalAdmission({ ...base, approvalProfile: 'auto' }),
     /explicit supported approvalProfile/);
+  assert.throws(() => createSignedApprovalAdmission({ ...base, krl: '' , approvalProfile: SOFTWARE_SSH_PROFILE }),
+    /krl/);
+  assert.throws(() => createSignedApprovalAdmission({ ...base, krl: undefined, approvalProfile: SOFTWARE_SSH_PROFILE }),
+    /krl/);
+  assert.equal(reservations, 0, 'invalid trust configuration cannot reach reservation');
 });
 
 test('B31-02: software-profile verification rejects wrong signer, namespace, changed bytes and KRL revocation',
@@ -208,12 +240,14 @@ test('B31-02: software-profile verification rejects wrong signer, namespace, cha
     const { keyPath, pubKey } = generateKey(dir);
     const other = generateKey(dir, 'otherkey');
     const allowed = writeAllowedSigners(dir, PRINCIPAL, pubKey);
+    const krl = join(dir, 'non-revoking.krl');
+    ssh(['-k', '-f', krl, `${other.keyPath}.pub`]);
     const approvalPath = join(dir, 'approval.json');
     const softwareApproval = approval({ signatureProfile: SOFTWARE_SSH_PROFILE });
     writeFileSync(approvalPath, canonicalApprovalBytes(softwareApproval));
     const signature = sign(dir, keyPath, LIVE_NAMESPACE, approvalPath);
     const options = { approval: softwareApproval, signature, allowedSigners: allowed,
-      principal: PRINCIPAL, approvalProfile: SOFTWARE_SSH_PROFILE, sshKeygen: SSH };
+      principal: PRINCIPAL, krl, approvalProfile: SOFTWARE_SSH_PROFILE, sshKeygen: SSH };
     const wrongAllowed = join(dir, 'wrong_allowed_signers');
     writeFileSync(wrongAllowed, `${PRINCIPAL} namespaces="${LIVE_NAMESPACE}" ${other.pubKey}\n`, 'utf8');
     assert.throws(() => verifyLiveApproval({ ...options,
@@ -225,9 +259,9 @@ test('B31-02: software-profile verification rejects wrong signer, namespace, cha
     assert.throws(() => verifyLiveApproval({ ...options,
       approval: { ...softwareApproval, objective: `${softwareApproval.objective} changed` } }),
     /verification failed/);
-    const krl = join(dir, 'revoked.krl');
-    ssh(['-k', '-f', krl, `${keyPath}.pub`]);
-    assert.throws(() => verifyLiveApproval({ ...options, krl }), /verification failed/);
+    const revokedKrl = join(dir, 'revoked.krl');
+    ssh(['-k', '-f', revokedKrl, `${keyPath}.pub`]);
+    assert.throws(() => verifyLiveApproval({ ...options, krl: revokedKrl }), /verification failed/);
   });
 
 test('B31-03: expired software approval refuses before its reservation ledger', { skip: !hasSsh }, t => {
@@ -259,7 +293,7 @@ test('B30-05: a signature that carries sk flags still requires real ssh-keygen v
   const approvalArtifact = approval();
   const verify = innerSignature => verifyLiveApproval({ approval: approvalArtifact,
     signature: armoredSshSig({ innerSignature }), allowedSigners: allowed, principal: PRINCIPAL,
-    approvalProfile: FIDO2_SSH_PROFILE, krl: '', sshKeygen: SSH });
+    approvalProfile: FIDO2_SSH_PROFILE, krl: 'unused.krl', sshKeygen: SSH });
   assert.throws(() => verify(makeSkSignature(0x01)), /requires user presence and verification/);
   assert.throws(() => verify(makeSkSignature(0x04)), /requires user presence and verification/);
   assert.throws(() => verify(makeSkSignature(0x00)), /requires user presence and verification/);
@@ -270,7 +304,8 @@ test('B31-04: software profile refuses security-key signatures instead of upgrad
   const softwareApproval = approval({ signatureProfile: SOFTWARE_SSH_PROFILE });
   assert.throws(() => verifyLiveApproval({ approval: softwareApproval,
     signature: armoredSshSig({ innerSignature: makeSkSignature(0x05) }),
-    allowedSigners: 'unused', principal: PRINCIPAL, approvalProfile: SOFTWARE_SSH_PROFILE }),
+    allowedSigners: 'unused', principal: PRINCIPAL, krl: 'unused.krl',
+    approvalProfile: SOFTWARE_SSH_PROFILE }),
   /requires an Ed25519 SSH signature/);
 });
 
@@ -455,13 +490,16 @@ test('B30-05: admission verifies the signature before binding or reserving the I
   t.after(() => rmSync(dir, { recursive: true, maxRetries: 10, retryDelay: 100 }));
   const { keyPath, pubKey } = generateKey(dir);
   const allowed = writeAllowedSigners(dir, PRINCIPAL, pubKey);
+  const other = generateKey(dir, 'non-revoked');
+  const krl = join(dir, 'non-revoking.krl');
+  ssh(['-k', '-f', krl, `${other.keyPath}.pub`]);
   const dataPath = join(dir, 'approval.json');
   writeFileSync(dataPath, canonicalApprovalBytes(approval()));
   const armored = sign(dir, keyPath, LIVE_NAMESPACE, dataPath);
   const ledger = openApprovalLedger({ home: join(dir, 'ledger') });
   // The non-sk signature is refused at the signature gate; the ledger is never reached.
   assert.throws(() => admitLiveApproval({ approval: approval(), signature: armored,
-    allowedSigners: allowed, principal: PRINCIPAL, requestHash: 'a'.repeat(64),
+    allowedSigners: allowed, principal: PRINCIPAL, krl, requestHash: 'a'.repeat(64),
     approvalProfile: FIDO2_SSH_PROFILE,
     baseCommit: 'b'.repeat(40), relayPolicyDigest: 'd'.repeat(64), gatewayPolicyDigest: 'e'.repeat(64),
     metadata: { observedAt: Date.now(), cost: { text: { input: { price: 0 }, output: { price: 0 } } } },

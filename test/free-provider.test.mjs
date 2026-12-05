@@ -308,6 +308,7 @@ test('B30-05: a signed admission measuring a different executable than the confi
   writeFileSync(hostA, 'host-a-binary');
   const admission = createSignedApprovalAdmission({
     allowedSigners: `maintainer namespaces="ai-orchestrator-live@pbsilvabd" ssh-ed25519 AAA`, principal: 'maintainer',
+    krl: 'unused.krl',
     relayPolicyDigest: 'd'.repeat(64), gatewayPolicyDigest: 'e'.repeat(64),
     metadata: { observedAt: Date.now(), cost: { text: { input: { price: 0 }, output: { price: 0 } } } },
     ledger: openApprovalLedger({ home: join(f.home, 'ledger') }),
@@ -330,6 +331,7 @@ test('B30-05: a signed admission measuring the configured worker executable comp
   const metadataSource = async () => metadata();
   const admission = createSignedApprovalAdmission({
     allowedSigners: `maintainer namespaces="ai-orchestrator-live@pbsilvabd" ssh-ed25519 AAA`, principal: 'maintainer',
+    krl: 'unused.krl',
     relayPolicyDigest: 'd'.repeat(64), gatewayPolicyDigest: 'e'.repeat(64),
     metadata: { observedAt: Date.now(), cost: { text: { input: { price: 0 }, output: { price: 0 } } } },
     ledger: openApprovalLedger({ home: join(f.home, 'ledger') }),

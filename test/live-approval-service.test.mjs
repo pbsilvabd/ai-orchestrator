@@ -265,6 +265,7 @@ test('the real factory refuses a submission with no approval envelope before per
     extra: d => ({
       admission: createSignedApprovalAdmission({
         allowedSigners: 'principal namespaces="x" ssh-ed25519 AAA', principal: PRINCIPAL,
+        krl: 'unused.krl',
         relayPolicyDigest: RELAY, gatewayPolicyDigest: GATEWAY, metadata: freshMetadata(),
         ledger: openApprovalLedger({ home: join(d, 'ledger') }),
         approvalProfile: FIDO2_SSH_PROFILE,
@@ -281,6 +282,7 @@ test('the real factory measures the host executable itself and refuses an unread
     extra: d => ({
       admission: createSignedApprovalAdmission({
         allowedSigners: 'p namespaces="x" ssh-ed25519 AAA', principal: PRINCIPAL,
+        krl: 'unused.krl',
         relayPolicyDigest: RELAY, gatewayPolicyDigest: GATEWAY, metadata: freshMetadata(),
         ledger: openApprovalLedger({ home: join(d, 'ledger') }),
         approvalProfile: FIDO2_SSH_PROFILE,
@@ -301,6 +303,7 @@ test('the real factory refuses an expired approval before persistence', t => {
     extra: d => ({
       admission: createSignedApprovalAdmission({
         allowedSigners: 'p namespaces="x" ssh-ed25519 AAA', principal: PRINCIPAL,
+        krl: 'unused.krl',
         relayPolicyDigest: RELAY, gatewayPolicyDigest: GATEWAY, metadata: freshMetadata(),
         ledger: openApprovalLedger({ home: join(d, 'ledger') }),
         approvalProfile: FIDO2_SSH_PROFILE,
@@ -319,6 +322,7 @@ test('the real factory refuses a paid approval before persistence', t => {
     extra: d => ({
       admission: createSignedApprovalAdmission({
         allowedSigners: 'p namespaces="x" ssh-ed25519 AAA', principal: PRINCIPAL,
+        krl: 'unused.krl',
         relayPolicyDigest: RELAY, gatewayPolicyDigest: GATEWAY, metadata: freshMetadata(),
         ledger: openApprovalLedger({ home: join(d, 'ledger') }),
         approvalProfile: FIDO2_SSH_PROFILE,
@@ -433,6 +437,7 @@ test('B31-01/03: real signed software refusals leave no task, index, workspace, 
       { name: 'changed signed bytes', tamper: true },
       { name: 'signed expired approval', change(a) { a.expiresAt = NOW - 1; } },
       { name: 'revoked signer', revoked: true },
+      { name: 'unreadable KRL', unreadableKrl: true },
     ];
     for (const scenario of cases) await t.test(scenario.name, t => {
       let ledger;
@@ -443,9 +448,10 @@ test('B31-01/03: real signed software refusals leave no task, index, workspace, 
         const allowedSigners = join(dir, 'allowed_signers');
         writeFileSync(allowedSigners,
           `${PRINCIPAL} namespaces="${LIVE_NAMESPACE}" ${readFileSync(`${keyPath}.pub`, 'utf8').trim()}\n`);
-        const krl = join(dir, 'revoked.krl');
-        execFileSync(SSH, ['-k', '-f', krl, `${scenario.revoked ? keyPath : otherKey}.pub`],
+        const generatedKrl = join(dir, 'revoked.krl');
+        execFileSync(SSH, ['-k', '-f', generatedKrl, `${scenario.revoked ? keyPath : otherKey}.pub`],
           { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+        const krl = scenario.unreadableKrl ? join(dir, 'missing.krl') : generatedKrl;
         ledger = openApprovalLedger({ home: join(dir, 'ledger') });
         metadata = freshMetadata();
         hostExecutable = makeHostExecutable(dir);
@@ -504,7 +510,7 @@ test('B31-04: trusted FIDO2 refuses software keys with either signed profile bef
     config: { clientId: 'opencode-primary', authorization: { models: ['mock/a'], tools: ['read', 'edit'], writableRoots: [dir] }, limits: { maxAttempts: 2, budgetMs: 600_000, maxOutputBytes: 1_048_576 } },
     now: NOW,
     admission: createSignedApprovalAdmission({ allowedSigners, principal: PRINCIPAL,
-      relayPolicyDigest: RELAY, gatewayPolicyDigest: GATEWAY, metadata, ledger,
+      krl: 'unused.krl', relayPolicyDigest: RELAY, gatewayPolicyDigest: GATEWAY, metadata, ledger,
       sshKeygen: SSH, approvalProfile: FIDO2_SSH_PROFILE, hostExecutable }),
   });
   t.after(() => service.close());

@@ -21,15 +21,24 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURE = join(HERE, '..', 'integration', 'listener-fixture-child.mjs');
 const LIMITS = { maxRequests: 12, maxRequestBytes: 65_536, maxResponseBytes: 65_536, timeoutMs: 5_000 };
 
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
-  });
+async function freePorts(count) {
+  const reservations = [];
+  try {
+    for (let i = 0; i < count; i++) {
+      const server = createServer();
+      reservations.push(server);
+      await new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(0, '127.0.0.1', resolve);
+      });
+    }
+    return reservations.map(server => server.address().port);
+  } finally {
+    await Promise.all(reservations.map(server => new Promise(resolve => {
+      if (!server.listening) return resolve();
+      server.close(resolve);
+    })));
+  }
 }
 
 function occupy(port) {
@@ -73,9 +82,7 @@ async function exists(path) {
 }
 
 async function listenerPorts(t, overrides = {}) {
-  const relayPort = await freePort();
-  const gatewayPort = await freePort();
-  const originPort = await freePort();
+  const [relayPort, gatewayPort, originPort] = await freePorts(3);
   const spawned = [];
   const supervisor = {
     readyTimeoutMs: 10_000,
