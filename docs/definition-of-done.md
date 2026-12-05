@@ -20,9 +20,14 @@ Follow [task-execution.md](task-execution.md). Backlog delivery ends at one veri
 PR ready for review; merging is a separate explicitly authorized action. A draft PR
 with a blocked criterion is a useful checkpoint, not completion. Pending CI is
 reported as pending; required not_run evidence cannot support a completed claim.
-Session termination is not task acceptance. `BLOCKED`, `WAITING_CI`,
-`WAITING_EXTERNAL` and `BUDGET_EXHAUSTED` are valid checkpoint outcomes; all
-existing completion criteria remain required. Pending CI alone is not an
+Session termination is not task acceptance. `BLOCKED`, `WAITING_CI` and
+`WAITING_EXTERNAL` are valid incomplete checkpoints, not completion. A `BLOCKED`
+checkpoint requires cause investigation and safe authorized recovery/escalation
+where available before stopping; a legitimate security or authority restriction is
+not permission to try a bypass. All existing completion criteria remain required.
+There is no arbitrary dispatch/correction ceiling. Follow the
+[adaptive review and correction policy](pr-review.md)
+for event tracking, non-progress response and recovery. Pending CI alone is not an
 intermediate-session stop: the coordinator performs one bounded blocking watch
 while independent review and other safe required checks proceed. `WAITING_CI` is
 terminal only after timeout or unavailable monitoring.

@@ -2552,3 +2552,84 @@ integration gates (outside this documentation correction).
 Claim: These checks support the stated H03-06 budget/authority wording and
 changed-document links at the correction-2 tree. They do not establish
 independent approval, CI, product behavior or merge eligibility.
+
+## Harness: adaptive delivery and publication recovery — 2026-12-05
+
+Executed on Windows x64, Node.js v24.22.1 (fnm), OpenCode desktop CLI 2.3.2.
+Date: 2026-12-05.
+
+| Command | Purpose | Result | Exit code |
+| --- | --- | --- | --- |
+| `fnm exec --using 24.22.1 node --test` | Regression baseline for the instruction-only maintenance | 310 total, 309 pass, 0 fail, one platform skip | 0 |
+| `fnm exec --using 24.22.1 node examples/fallback-demo.mjs` | Existing fallback demonstration | preferred 429, local 200 | 0 |
+| `fnm exec --using 24.22.1 node .audit/harness-adaptive/check.mjs` | Real leaf execution of isolated remaining-resource fixture before correction | assertion `14 !== 6` | 1 |
+| `fnm exec --using 24.22.1 node .audit/harness-adaptive/check.mjs` | Same fixture after correction, unchanged expectations | two checks passed | 0 |
+| `git diff --check` | Final maintenance diff whitespace | no output | 0 |
+
+Result: the unchanged product suite/demo pass. The development executor performed
+the isolated correction and respected an exhausted resource case. The fixture's
+prior counts (five dispatches, four reviews, three corrections) are explicitly
+synthetic inputs; this is real agent execution on a fixture, not four real reviews
+or product delegation. The resumed operation read its receipt and current bytes
+without another edit, test execution or completion entry.
+The temporary relative-link checker inspected nine changed Markdown files and
+54 relative targets with zero missing; fragments were not checked.
+
+### Runtime acceptance and limits
+
+| Requested behavior | Observed evidence |
+| --- | --- |
+| Recover an operational failure | Missing CLI on PATH recovered via the running desktop executable; official API then retrieved the original review. A later malformed PowerShell `foreach` pipeline was rejected by the scanner; correcting syntax succeeded without changing controls. |
+| Automatically escalate when a lower tier cannot resolve context | Luna Low session `ses_dba365dc4ffeu1KS1xHQUYFyeq` could not find B30/B31 cards and inferred the wrong integration order. Root escalated the same bounded problem, attempts and discarded hypothesis to Sol High `ses_dba340f82ffeezte0nbseq4ZCP`, which located the cards on their branches and verified live refs and B31-first integration. |
+| Continue beyond retired caps | Real Luna High executor session `ses_dba319c6affe9NPxkOM3CDZSSo` fixed the fixture despite its synthetic over-cap history. PR #53 publication/merge also completed while preserving its actual four dispatch attempts and two corrections. |
+| Abandon an unproductive approach | Root abandoned searching only main for unmerged task cards after the failed intake; stronger diagnosis inspected exact PR branch contents and live branch tips. No renamed repeat or circular escalation. |
+| Preserve independent review | Implementer self-review is not independent acceptance. #53's original independent reviewer/session/model and exact base/head survived the relay; the maintenance final-head review is separately dispatched and recorded on its PR. |
+| Preserve authority and merge gates | Fixture executor received no publication/merge authority and performed neither. #53 merged only after original review publication, exact-head CI and fresh refs/feedback, using the explicit maintainer grant and head lease. #45/#43 remain gated. This is observed workflow compliance, not server-enforced impossibility: no branch-protection change was authorized. |
+| Recover publication without re-review | Original final message `msg_244c3df25001bArid2zTjLdnf2`, session `ses_dbb3dc3ccffeNvmmAJZ4pb62Ei`, was recovered intact. [Published receipt](https://github.com/pbsilvabd/ai-orchestrator/pull/53#issuecomment-7436611085) matches the original complete report, with explicit relay attribution. |
+| Respect delegation depth | Root directly launched leaves. Actual executor reported no subagent tool exposed; API identifies the root parent and Luna High variant. Legacy coordinator now loads as primary-only; no depth increase or nested delegation. |
+| Resume without duplicates | Fixture continuation reused its existing operation receipt without rerunning. A complete remote lookup found exactly one #53 report marker and reused that receipt without writing. The same canonical checkpoint was updated, not duplicated. |
+| Respect real resource limits | Runtime API still reports executor 60 steps and legacy coordinator 50; permission blocks compare byte-identically to backup. Usage API returned no published budgets; model registry returned no prices. Session-reported cost 0 is not a promise of free/unlimited future calls. No provider/financial limit or credential was changed. |
+
+The original scanner failure occurred before `gh` execution on a multiline
+single-quoted body. PowerShell parsed that original command successfully; the
+scanner's specific internal trigger could not be established from available logs.
+The documented file-body interface succeeded under unchanged controls. This is
+a verified operational remedy, not a claimed scanner implementation fix.
+No structured GitHub tool was registered in this session.
+
+### Local configuration receipt
+
+The six global files were backed up to
+`%LOCALAPPDATA%/Temp/opencode/harness-adaptive-backup-20261205` before edits.
+Read-only review copies reside in ignored `.audit/harness-adaptive/{before,global}`.
+SHA-256 after changes:
+
+| Path relative to OpenCode config root | SHA-256 |
+| --- | --- |
+| `agents/harness/loop-merge.md` | `6F057CEE1D676BBDFBB23BF4B2F862E1183A996B27287FAAFE1C08B03E8BF995` |
+| `agents/harness/executor.md` | `C2F729B955FE7DB9D343F4A3CDF7C6C06C6E6FAF4D2FAD179A462F8A39A0DE88` |
+| `commands/loop-merge.md` | `2650B3589E5D3E626AA74DF08E20E7F5FD33AA34F1E2D4F34A9BB1327DAC03F9` |
+| `commands/review-merge.md` | `062DF27DED273849B1EA48CDDBB7E0FBFAF42DDF21444E79A45D42CFE1907EE5` |
+| `commands/critical-review-merge.md` | `BD2C3C90AAA435142051B27641E8605C50B4F3FCD759A67DF7744414B2C55662` |
+| `skills/task-review/SKILL.md` | `96DD416874DC5AB346718B48BD169053EDB8B54ECB020BD0A0A13AF7CFF67B68` |
+
+Effective agent/command APIs confirm automatic reload. The model registry verified
+`openai/gpt-6-luna#low/#high`, `openai/gpt-6.2-sol#high` and
+`openai/gpt-6.2-astra#high`; actual child receipts verify the dispatched variants.
+Global JSON configuration, permissions, scanners and provider policies were not
+edited. The existing skill's adaptive work from the earlier session was preserved.
+
+Evidence level: Unit — policy decisions and input normalization; not host, network
+or production persistence. This label covers the unchanged suite, not the separate
+development-harness trials above. Those ran against desktop 2.3.2 and GitHub; they
+do not satisfy the product's pinned 2.2.5 integration or M3 gates.
+
+Not rerun: pinned OpenCode smoke/MCP host gates and deployed containment/live worker
+campaigns (product code unchanged and outside this maintenance authorization).
+No persistence after complete session termination is promised. OpenCode retains
+session history/checkpoints; continuation reconciles them when execution resumes.
+
+Claim: the observed runtime trials support direct leaf dispatch, model escalation,
+publication recovery and receipt reuse under unchanged controls. They do not prove
+universal convergence, hard server-side merge enforcement, unlimited autonomous
+execution, or a real delegation through the AI Orchestrator product.

@@ -36,7 +36,8 @@ before formatting output. Keep simulated, local-process, pinned-host and
 real-project evidence distinct; a required missing experiment stays incomplete.
 Correct only blocking findings within authorized scope; P3 is optional. Consolidate
 worklog/validation evidence before final-head review. The executor does not dispatch
-independent reviewers; the coordinator handles review intake after publication.
+independent reviewers; the primary coordinator handles review intake after
+publication and dispatches leaf reviewer work directly, never another coordinator.
 
 For task execution changes, read the normative
 [task contract](../../../docs/task-contract.md) and relevant ADRs before editing.
@@ -51,22 +52,23 @@ and address existing PR feedback before declaring delivery complete.
 
 Apply the current session's authorization to this task. Commit/push/PR publication
 only when each is authorized; never infer authorization from the skill. Reconcile
-unknown outcomes by inspecting remote state before any retry. Stop within the frozen
-scope at a known missing gate, unavailable authority/provider, exhausted persisted
-correction/review budget or uncertain outcome. Leave a verified incomplete checkpoint
-with task/base/head, evidence, consumed budget, limitations and next authorized
-action. A checkpoint is not task completion. Merge only with task-specific
-authorization.
+unknown outcomes by inspecting remote state before any retry. Follow the
+[adaptive convergence policy](../../../docs/pr-review.md): track phase events, change
+strategy or escalate after two consecutive non-progress outcomes, and recover only
+within effective authority. Stop only at a concrete unresolved blocker or actual
+authority/provider/runtime/resource limit. Leave a verified checkpoint with
+task/base/head, evidence, event ledger, limitations and next authorized action. A
+checkpoint is not task completion. Merge only with task-specific authorization.
 
-After publication, hand off the exact PR/base/head and checkpoint only when the
-authorization permits that handoff. Publication permission alone ends at the PR
-receipt; it does not authorize coordinator dispatch, correction, CI monitoring,
-re-review or merge. The coordinator may perform each phase only when the original
+After publication, hand off the exact PR/base/head and checkpoint to the primary
+coordinator only when the authorization permits that handoff. Publication permission
+alone ends at the PR receipt; it does not authorize coordinator dispatch, correction,
+CI monitoring, re-review or merge. The coordinator may perform each phase only when the original
 authorization specifically covers that phase and exact PR; when separately
 authorized phases remain, proceed without an unnecessary prompt, otherwise stop
 and report the missing authority. Merge requires task-specific authority, else
 return `READY_TO_MERGE`. Continue to another task only if the original authorization
-explicitly permits multiple deliveries and budget remains. `WAITING_CI` is a
+explicitly permits multiple deliveries. `WAITING_CI` is a
 terminal checkpoint only after a single bounded watch times out or monitoring is
 unavailable.
 
