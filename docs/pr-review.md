@@ -73,10 +73,20 @@ reviews), and at most two correction rounds. Count every reserved review dispatc
 attempt, including a runtime-denied or otherwise failed dispatch before child
 creation or receipt; reservation is consumption, not a completed review. A full
 re-review required by an invalidated baseline consumes a review dispatch and its
-applicable correction round; neither resets the budget. Stop when either budget is
-exhausted and record `BUDGET_EXHAUSTED` with remaining findings and next maintainer
-action. Persist consumed counts and checkpoint across sessions; a new session does
-not reset them. P3 suggestions do not trigger a correction round.
+applicable correction round; neither resets the budget. Exhaustion prohibits only
+a new operation that would consume that exhausted budget; it does not cancel work
+already reserved or otherwise authorized under its phase-specific authority.
+For example, at corrections 2/2 an already-reserved independent review may proceed
+if review dispatches remain, but no further correction may be reserved; at the
+applicable review-dispatch maximum, an already-reserved/authorized correction may
+proceed if corrections remain, but no further review dispatch may be reserved.
+An operation reserved before exhaustion may finish, while neither exhausted budget
+permits new work consuming it. Preserve phase-specific authorization in all cases.
+Record `BUDGET_EXHAUSTED` for the exhausted operation with remaining findings and
+next maintainer action. Persist consumed counts and checkpoint across sessions; a new session does
+not reset them. P3 suggestions do not trigger a correction round. Any expressly
+granted PR-specific exception is limited to that PR/checkpoint and does not change
+the standard three-dispatch limit for future work.
 
 ## Developer instructions
 

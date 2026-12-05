@@ -2514,3 +2514,41 @@ settings were changed. This correction does not authorize merge.
 
 Evidence level: documentation content/link and whitespace checks only. No product
 test, integration or current-head CI claim is made.
+
+## H03 correction 2: budget exhaustion and reserved phases — 2026-12-05
+
+Executed on Windows; Node.js v24.22.1 via `fnm exec --using=24.22.1`.
+Date: 2026-12-05.
+
+| Command | Purpose | Result | Exit code |
+| --- | --- | --- | --- |
+| `fnm exec --using=24.22.1 node --version` | Confirm the existing supported Node runtime for content validation | `v24.22.1` | 0 |
+| `fnm exec --using=24.22.1 node $env:TEMP\h03-budget-matrix-check.mjs` | Check required budget/authority cases and standard-versus-exception wording in both protocols | 8 explicit assertions passed | 0 |
+| `fnm exec --using=24.22.1 node $env:TEMP\h03-links-check.mjs` | Validate relative links and local anchors in the four changed Markdown files | 14 links/anchors checked, 0 broken | 0 |
+| `git diff --check` | Check complete correction diff whitespace | no output | 0 |
+
+The content assertions cover (a) corrections 2/2 with remaining reviews:
+authorized/reserved review proceeds but another correction cannot be reserved;
+(b) review dispatches at their applicable maximum with remaining corrections:
+authorized/reserved correction proceeds but no new review dispatch can be
+reserved; (c) an operation reserved before exhaustion can finish; (d) neither
+exhausted budget allows new work consuming it; and phase-specific authority
+remains required. They also check the PR-only exception does not change the
+standard three-dispatch limit. Commands ran with native exit codes captured
+immediately; temporary checker files were removed after execution.
+
+Earlier correction-1 link result (19 targets), 14-path inventory and prior CI/
+review evidence are historical at their explicitly recorded SHA only. They do
+not validate this correction-2 head. Plain `node` was unavailable; the existing
+fnm-managed Node 24.22.1 runtime was used without changing global settings.
+
+Evidence level: documentation content/link/whitespace checks only; no product
+behavior or integration evidence is added.
+
+Not rerun: `node --test` and `node examples/fallback-demo.mjs` (documentation
+only; executable behavior unchanged); OpenCode smoke/debug and external
+integration gates (outside this documentation correction).
+
+Claim: These checks support the stated H03-06 budget/authority wording and
+changed-document links at the correction-2 tree. They do not establish
+independent approval, CI, product behavior or merge eligibility.

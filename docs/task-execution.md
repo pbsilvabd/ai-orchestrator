@@ -103,9 +103,16 @@ verify them at the current head before treating a blocking finding as resolved.
 Do not end at an intermediate phase or ask the user to repeat authorization already
 granted for this delivery. `WAITING_CI` is valid only after the bounded watch times
 out or monitoring is unavailable. A verified incomplete checkpoint is a valid
-session outcome, not task completion. Stop for a real blocker, unavailable authority,
-provider/runtime limit, exhausted correction/review budget or uncertain outcome
-requiring reconciliation. Give short progress updates during active work. After a
+session outcome, not task completion. Budget exhaustion prohibits a new operation
+only when that operation would consume the exhausted budget. It does not prevent
+finishing an operation reserved before exhaustion, nor an already-reserved or
+otherwise still-authorized operation in another phase whose budget remains; phase-
+specific authorization still applies. For example, corrections 2/2 does not bar a
+reserved independent review when review capacity remains, and maxed review dispatches
+do not bar an authorized correction when correction capacity remains. No new work
+consuming either exhausted budget may be reserved. Stop for a real blocker,
+unavailable authority, provider/runtime limit or uncertain outcome requiring
+reconciliation. Give short progress updates during active work. After a
 final reply no background work is implied.
 
 ## Blocked work

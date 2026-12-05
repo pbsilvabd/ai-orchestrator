@@ -2135,3 +2135,33 @@ Template:
   results are limited to checks actually executed on this corrected tree.
 - Follow-up: publish the authorized correction to PR #53, then stop for the
   reserved independent review; no merge or ready transition is authorized here.
+
+## 2026-12-05 — H03 correction 2: budget exhaustion and reserved phases
+
+- Branch: `maintenance/harness-alignment`; PR #53; base
+  `04c6e5f80d4a54a20203922fd8ee259419dd069c`; starting head
+  `820f2ab4c666cffdb8d5625fa938d864774c6add`.
+- Scope: H03-06 only; review/correction budget and phase authority protocol
+  wording plus append-only evidence. No unrelated task, permission, contract,
+  lifecycle or trust boundary changed.
+- Steps:
+  1. Clarified in `docs/pr-review.md` that exhaustion bars only new operations
+     consuming that budget, preserves already reserved/authorized phases and
+     phase-specific authority, and leaves the standard three-dispatch limit
+     unchanged outside an expressly scoped PR exception.
+  2. Aligned `docs/task-execution.md` and explicitly described the correction-
+     maxed/reviews-available and review-maxed/corrections-available cases.
+  3. Validated the requested matrix: cross-phase authorized work may proceed if
+     its budget and authority permit; previously reserved work may finish; no
+     new operation consuming an exhausted budget may be reserved.
+- Files: `docs/pr-review.md`, `docs/task-execution.md`, `docs/worklog.md`,
+  `docs/validation.md`.
+- Validation: exact commands and outcomes are in the appended H03 correction 2
+  section of `docs/validation.md`. Prior 19-target link and 14-path inventory
+  results remain attributable only to correction 1's starting head; prior CI
+  and review evidence likewise does not validate this new head.
+- Review: both self-review objectives completed for this docs-only change.
+  Independent review was not dispatched. The reserved independent review of
+  the published corrected SHA remains next; no additional dispatch is made here.
+- Follow-up: publish only this authorized correction, reply to H03-06 with SHA
+  and evidence, then stop for independent review. Do not merge or mark ready.
