@@ -1,40 +1,119 @@
-# Continuation point — 2026-11-28
+# Continuation point — 2026-12-05
 
-Remote `main` is `04c6e5f80d4a54a20203922fd8ee259419dd069c`. B30/#45 remains
-OPEN/DRAFT at prior remote head `4d51a393159ce1023718909da022f5b2617d1db5`;
-stacked B31/#51 remains OPEN/DRAFT. The local #45 correction commit is
-`e1e6c967ab04db9e3572d4778c548b6d23ec4a3a`; main's five documentation conflicts
-are resolved in merge commit `6b155213950d2eae070f34bcde0cc2ec164a29d0`.
-Focused tests, full suite, fallback demo and whitespace checks passed on this
-tree. The correction was published normally to PR #45 as
-`05c39828e1c1f03197c1685c4dabb6136a562df1`; CI run `46125175156` was queued at
-that head when checked. A critical re-review was requested. Keep the PR draft;
-CI/re-review are not yet complete.
+## B31 current review-correction checkpoint
 
-## Next action: finish and verify the B30 correction on #45
+Remote `main` is `85cd51ea2cc51d871cd31708a2f68360f7f1aca3` after the guarded
+merge of #54. B30/#45 remains OPEN/DRAFT at
+`928517005b12ed5f59d05ad5a38a3c4f1af61436`; B31/#51 remains OPEN/DRAFT,
+stacked on B30. The B31 branch contains the current #45 tip without retargeting,
+rebasing or separately merging `main`. It preserves the synchronous callback
+refusal correction: pre-reservation refusal cancels with no attempt; post-reservation
+refusal blocks with its attempt and no replay.
 
-1. Preserve the synchronous fail-closed rule: admission, worker validation and
-   receipt revalidation must not accept a Promise/thenable; observe rejected
-   thenables. Focused tests and the full suite passed locally on Node 24.22.1.
-2. Preserve the resolved `origin/main` merge and both append-only
-   validation/worklog histories. Final-tree commands passed: focused service/
-   pre-spawn tests (29/29), full suite (454 total, 449 pass, 0 fail, 5 skips),
-   fallback demo (429 then 200) and whitespace checks.
-3. Review the full `main..HEAD` diff and B30 acceptance rows; record local results
-   and non-rerun gates. Correction/reconciliation has been published without
-   force and the latest findings answered. Verify exact-head CI and re-review;
-   keep it draft.
-4. #45/#51 remain incomplete: compartment-aware service/worker/relay/gateway
-   composition (#46), profile gates (#47/#51), and deployment/live/FIDO2 evidence
-   are not satisfied. Re-review the resulting #45 head and preserve those limits.
-5. FIX48 #52's campaigns and prior propagation into #45/#51 are historical
-   receipts; every new commit needs current-head checks and review. M2b sign-off
-   is not newly declared; M3/B20 remains blocked with no real worker-produced
-   project diff.
+Independent critical review at `ea2f47a` confirmed `B31-REV-01` closed and
+identified two remaining test blockers. Both are corrected locally: the authority
+fixtures now reserve the random gateway/origin ports together (including the
+deliberately occupied relay-port failure case), and the FIDO2 service regression
+uses an actual readable non-revoking KRL plus exact verifier-reason assertions
+before its no-task/no-claim service assertions. Production listener policy is
+unchanged. Focused tests pass 57/57; default and serial suites pass 467/472 with
+five platform skips; fallback demo returns 429 then 200. A clean local Windows
+five-sample run also passed 5/5 at code/evidence commit `3116882`, each with
+472/467/0/5 and an unchanged checkout. These corrections are not yet published.
 
-No provider/catalog request, key enrollment, hardware, VM/firewall/network change,
-ready transition or merge is authorized. Live use stays closed. #6/#9 are obsolete;
-SQLite/memory/routing remain deferred.
+The prior exact-head watch `47583878020` completed Windows and Ubuntu successfully
+at `ea2f47a`, but is stale and predates these corrections. Next: complete the
+final documentation/self-review, commit and push the corrections, verify exact
+remote base/head, request independent critical delta review, and start one
+bounded exact-head CI watch (the workflow runs five samples on each OS). Keep
+#51 draft until all gates pass. FIX48 propagation does not establish #46
+compartment composition or deployment. Do not retarget or merge B30/#45 before
+B31 lands in its target.
+
+M2b/M3 acceptance is unchanged. B20/#43 remains blocked with no real
+worker-produced project diff. No live operation, credential provisioning or
+infrastructure change is authorized.
+
+## Historical FIX48 propagation checkpoint (2026-11-28)
+
+The FIX48 correction is now in B30/#45. Its CI passed at code head `784cdb4`
+(five original default-concurrency samples per OS; run `46109110028`) and at
+documentation head `4d51a39` (run `46109747250`). The latter confirmed the full
+workflow and both platform jobs succeeded. The correction is merged into the
+existing #51 worktree at `7d0a808`. Local validation passed (`node --test`:
+458/453/0/5; focused B31 suite: 71/71; demo 429 then 200). Published head
+`072294b` then passed exact-head run `46110919272`: five samples per OS at
+common merge SHA `6dc21dd`, each 458/453/0/5, exit 0 and clean/unchanged.
+Both demos passed. Preserve the B31 history and limits.
+Keep #45/#51 draft; do not merge or activate live use.
+
+Verified remote main `f61e5e14f8c9ca0b3e9be9fbbf4d94e0515e8672` includes
+B12-B19, B29/#44 fixture-only preparation and the 2026-11-22 reassessment
+(#46-#48). M2a remains complete; M2b technical
+fixture evidence exists but milestone sign-off is not newly declared. M3 remains
+incomplete: B20/#43 is draft with no real worker-produced project diff.
+B30/#45 is draft; pre-merge head `9a83ac9b95a3d00738080b64286544fde28fdb25` was
+merged with `main` `f61e5e14f8c9ca0b3e9be9fbbf4d94e0515e8672` as
+`2f8d7aea4f75b53e391d32873bbecd38e4736d39` to clear the stale-base conflict. The
+independent critical review requested changes at that merge head (abort-test
+determinism, approval lifetime bounds, merge-history restoration); four rounds of
+correction and re-review closed every finding with no new blocking issues, and the
+reviewed head `7660b39874eecd48c408c1500d30da96c8423d2c` passed exact-head CI on
+Windows and Ubuntu. The fixture-only implementation is still not accepted: merge,
+ready and live remain unauthorized while #46/#47/#48 stay open. The maintainer selected
+the software SSH-signature profile recommended in #47; B31's separately versioned profile
+is on stacked draft PR #51 with no reported B31 blocker at its starting reviewed head.
+It is not complete/ready while #48 remains unresolved; the unchanged B30 parent verifier
+is still FIDO2-only. Full deployment and
+signer/worker isolation are not
+established. See the
+[reassessment](project-reassessment-2026-11-22.md) for the evidence/disposition table.
+
+## Historical next action (2026-11-28; superseded above)
+
+1. B31 is published as draft [PR #51](https://github.com/pbsilvabd/ai-orchestrator/pull/51),
+   stacked on B30 head `67acd78d`. On resumption (2026-11-27), remote head `5a0a34f`
+   still had green Windows/Ubuntu CI `45340527222` and a SHA-specific
+   [independent review](https://github.com/pbsilvabd/ai-orchestrator/pull/51#issuecomment-7124024334)
+   with no B31 finding. A fresh default-concurrency suite nevertheless failed B10-03
+   (443 total, 437 pass, 1 fail, 5 skips). These receipts apply to that starting head,
+   not later commits. New committed real-key service regressions cover negative side
+   effects, envelope-free replay and a distinct re-signed request reusing one approval ID.
+   [#48 coordination](https://github.com/pbsilvabd/ai-orchestrator/issues/48#issuecomment-7209671517)
+   requested a separate correction/propagation effort. That bounded work is tracked in
+   FIX48/#52; its correction is now propagated into #45 and this #51 worktree. The
+   resulting #51 local default suite passed 458/453/0/5 and focused suite 71/71.
+   Publish the updated head, then verify exact-head CI and review. Keep #51 draft;
+   do not merge or treat the inherited review as approval of this new head.
+   Software profile makes no hardware-presence claim; FIDO2 remains optional. Live use
+   remains closed.
+   Continuation implementation/test head `999a0e1` passed exact-head Windows/Ubuntu CI
+   `45939963343` and [critical review](https://github.com/pbsilvabd/ai-orchestrator/pull/51#issuecomment-7209875814)
+   with no uncorrected in-scope B31 finding. The new FIDO2 test's masking defect was
+   corrected and mutation-tested. Final focused tests passed 71/71; serial suite
+   448 pass/5 skips, but default suite 447 pass/1 B10-03 fail/5 skips. Documentation
+   receipt commits need their own exact-head review; none of this clears #48.
+2. Specify and implement [#46](https://github.com/pbsilvabd/ai-orchestrator/issues/46):
+   actual service/worker/relay/gateway compartments, trusted launch channel,
+   workspace/artifact mapping, measured binary and lifecycle/ownership. Current
+   `freeListenerPlan` uses a local fixture-mode loopback gateway; a private bind
+   alone is not cross-compartment composition. Continue B30 in #45.
+3. Correct the readiness/maintenance races in
+   [#48](https://github.com/pbsilvabd/ai-orchestrator/issues/48), preserving all
+   failure assertions and original run results. Refresh CI foundation #32/#33;
+   #34 remains blocked, not merge-ready.
+4. Only after that plan is executable, obtain narrow infrastructure permission
+   for one deployment path, then run a single controlled end-to-end evidence
+   campaign, including active pinned-worker bypass, real TLS failures and
+   owned-only teardown. Historical VM observations are not current host inventory.
+5. Re-review B30's exact final head and every required row, reconcile B17/M2b
+   acceptance, then obtain a new exact run approval and continue B20/#43.
+
+No live provider, catalog refresh, key enrollment, VM/firewall change, automatic
+fallback or merge is authorized by this documentation. #6/#9 are obsolete proposal
+tracks, not prerequisites to resume; SQLite/memory/routing stay deferred.
+B17/M2b fixture acceptance reconciliation can proceed independently now; do not
+turn B30 deployment or FIDO2 into an unrelated fixture milestone prerequisite.
 
 ## Historical checkpoints - superseded by the continuation above
 

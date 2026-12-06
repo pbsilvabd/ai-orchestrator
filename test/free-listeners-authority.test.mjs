@@ -12,7 +12,8 @@ import { createConfiguredTaskService } from '../src/configured-service.mjs';
 import { FREE_LISTENER_START_AUTHORITY, freeListenerPlan } from '../src/free-listeners.mjs';
 import { createTaskService } from '../src/service.mjs';
 import { createSignedApprovalAdmission, canonical, canonicalApprovalBytes, liveRequestHash,
-  locateSshKeygen, measureHostBinaryDigest, openApprovalLedger } from '../src/live-approval.mjs';
+  locateSshKeygen, measureHostBinaryDigest, openApprovalLedger, LIVE_APPROVAL_SCHEMA_VERSION,
+  FIDO2_SSH_PROFILE } from '../src/live-approval.mjs';
 import { FREE_ENDPOINT, FREE_MODEL } from '../src/free-provider.mjs';
 import { approvalFor, fixture, metadata } from './fixtures/free-worker.mjs';
 
@@ -29,15 +30,24 @@ const SSH = locateSshKeygen();
 const PRINCIPAL = 'maintainer';
 const hasSsh = SSH !== null;
 
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
-  });
+async function freePorts(count) {
+  const reservations = [];
+  try {
+    for (let i = 0; i < count; i++) {
+      const server = createServer();
+      reservations.push(server);
+      await new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(0, '127.0.0.1', resolve);
+      });
+    }
+    return reservations.map(server => server.address().port);
+  } finally {
+    await Promise.all(reservations.map(server => new Promise(resolve => {
+      if (!server.listening) return resolve();
+      server.close(resolve);
+    })));
+  }
 }
 
 function portAccepts(port) {
@@ -69,9 +79,7 @@ async function listenerLocks(home) {
 }
 
 async function listenersAt(t, overrides = {}) {
-  const relayPort = await freePort();
-  const gatewayPort = await freePort();
-  const originPort = await freePort();
+  const [relayPort, gatewayPort, originPort] = await freePorts(3);
   const spawned = [];
   const supervisor = { readyTimeoutMs: 10_000, stopTimeoutMs: 3_000, killTimeoutMs: 3_000,
     fork: (...args) => { const child = fork(...args); spawned.push(child); return child; },
@@ -139,7 +147,8 @@ function liveApprovalFor(f, plan) {
   const snapshot = metadata();
   const now = Date.now();
   return {
-    schemaVersion: 1,
+    schemaVersion: LIVE_APPROVAL_SCHEMA_VERSION,
+    signatureProfile: FIDO2_SSH_PROFILE,
     approvalId: 'fixture-live-approval',
     principal: PRINCIPAL,
     requestHash: liveRequestHash(f.request),
@@ -162,9 +171,14 @@ function liveApprovalFor(f, plan) {
 
 // Real gate: disposable allowed-signers entry (not hardware-backed) and the composed digests.
 function realGate({ plan, dir, pubKey }) {
+  const otherKey = join(dir, 'non-revoked-key');
+  execFileSync(SSH, ['-q', '-t', 'ed25519', '-N', '', '-f', otherKey, '-C', ''], { windowsHide: true });
+  const krl = join(dir, 'non-revoking.krl');
+  execFileSync(SSH, ['-k', '-f', krl, `${otherKey}.pub`], { windowsHide: true });
   return createSignedApprovalAdmission({
     allowedSigners: writeAllowedSigners(dir, pubKey),
     principal: PRINCIPAL,
+    krl,
     relayPolicyDigest: plan.relayPolicyDigest,
     gatewayPolicyDigest: plan.gatewayPolicyDigest,
     maxRequests: plan.maxRequests,
@@ -172,6 +186,7 @@ function realGate({ plan, dir, pubKey }) {
     ledger: openApprovalLedger({ home: join(dir, 'ledger') }),
     hostExecutable: process.execPath,
     sshKeygen: SSH,
+    approvalProfile: FIDO2_SSH_PROFILE,
   });
 }
 
@@ -418,8 +433,7 @@ test('B30-04: an unconfirmable stop during failed-startup cleanup keeps the task
   });
   t.after(() => new Promise(resolve => blocker.close(resolve)));
   const relayPort = blocker.address().port;
-  const gatewayPort = await freePort();
-  const originPort = await freePort();
+  const [gatewayPort, originPort] = await freePorts(2);
   const listeners = { relayPort, gatewayPort, gatewayOrigin: `http://127.0.0.1:${originPort}`, limits: LIMITS,
     supervisor: { entry: FIXTURE, env: { B30_FIXTURE_MODE: 'ignore-stop-valid' },
       readyTimeoutMs: 10_000, stopTimeoutMs: 300, killTimeoutMs: 300, terminate: () => {},

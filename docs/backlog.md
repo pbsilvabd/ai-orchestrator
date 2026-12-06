@@ -1,12 +1,10 @@
 # Agent backlog — execution contracts
 
-Verified 2026-11-28: remote main `04c6e5f` includes B12–B19, B29/#44 and the
-FIX48 receipt updates. B30/#45 and stacked B31/#51 remain draft. The #45
-synchronous-verifier correction is committed locally as `e1e6c96`; main's
-documentation conflicts have been resolved while preserving both append-only
-histories. Final validation, publication, exact-head checks and re-review remain.
-No merge or live-use authorization is implied.
-B20/#43 remains the single blocked M3 draft. See the
+Verified 2026-12-05: remote main `85cd51e` includes B12–B19, B29/#44, FIX48/#52
+and merged harness maintenance PR #54. B30/#45 remains draft at `9285170`.
+B31/#51 remains draft, stacked on B30; its correction addresses mandatory
+KRL verification and the inherited listener-fixture port race. Exact-head CI and
+independent critical re-review remain gates. B20/#43 remains the blocked M3 draft. See the
 [reassessment](project-reassessment-2026-11-22.md) for the full inventory and
 GitHub disposition; do not treat a merged fixture task as live-provider support.
 
@@ -25,12 +23,13 @@ No M2b/M3 completion is implied.
 
 ## Delivery rule
 
-Current critical path: verify the B30 synchronous-verifier correction on #45
-through exact-head CI and re-review; #51 propagation is separate. Specify
-compartment-aware composition #46 before deployment gates or B20/#43. B12–B19,
-B29 and FIX48's five-sample campaigns are recorded;
-do not implement them again. M2b milestone reconciliation and M3 acceptance
-remain open.
+Current critical path: finish correction/validation/publication of stacked B31/#51
+against the current #45 tip, then coordinator-led exact-head CI/review and authorized
+merge sequencing through #45 before resuming #43. Preserve the bounded FIX48
+campaign; its propagation does not resolve the new B30 callback correction or prove
+deployed composition. Specify and implement compartment-aware composition #46 before
+deployment gates. B20/#43 remains blocked afterward. M2b reconciliation and M3
+acceptance remain open.
 
 B11/#23, FIX23/#24 and B12/#25 were reviewed locally, and the maintainer accepted
 the implementing agent's review for the B12 merge. No separate independent review
@@ -70,24 +69,10 @@ FIX17-18/#22 and FIX23/#24. B12/#25 adds durable single-worker dispatch, canonic
 workspace receipts, duplicate/restart protection and conservative shutdown.
 It does not collect task artifacts or implement the MCP task endpoint.
 
-Current delivery: **B30 correction in progress** on `task/FIX48-propagate-B30`,
-starting from #45 head `4d51a39`. Commit `e1e6c96` rejects Promise/thenable
-admission and revalidation results synchronously and observes their rejections.
-Merge commit `6b15521` reconciles current main while retaining both append-only
-histories. On the resulting tree, focused tests passed 29/29; the full local
-suite passed 454 total / 449 pass / 0 fail / 5 skips; demo returned 429 then
-200; whitespace checks are clean. Published head is
-`05c39828e1c1f03197c1685c4dabb6136a562df1`, with CI run `46125175156` queued
-when checked and independent re-review pending. Keep #45 draft. #51 remains an
-incomplete draft requiring separate propagation/checks. FIX48/#52's five-sample
-campaigns and prior propagation receipts are documented below.
-FIX48/#52 remains OPEN/DRAFT: runs `46107344778`, `46108300145` and
-`46113674523` passed five originals per OS at their recorded PR heads; the latest
-receipt-head campaign was `9bb1a41` / merge checkout `a9c0caa`. Its independent
-review requested status/receipt reconciliation at that SHA; keep it draft until
-the resulting head receives its own checks and review.
-A private bind option is implemented; actual
-cross-compartment service composition is not established.
+Current delivery: **B30 PR #45; incomplete draft** at `928517005b12ed5f59d05ad5a38a3c4f1af61436`.
+It includes FIX48 and the synchronous admission/revalidation refusal correction.
+Its remote state and checks are authoritative on GitHub. A private bind option is
+implemented; actual cross-compartment service composition is not established.
 B08 remains supporting work whose B01/#8 and B03 prerequisites are merged. B19 adds
 the manual capability-gate pulse and read-only task-history acceptance; B17 is merged.
 Prerequisites below describe complete card acceptance; preparatory work does not
@@ -138,8 +123,9 @@ A merged card is retained as regression/review guidance, not new work.
 | [B18 — Explicit human recovery and retention](tasks/B18.md) | P2 | Merged #41 at `c268239`; post-merge CI passed | B14 delivered |
 | [B19 - Opt-in harness pulse](tasks/B19.md) | P2 | Merged #42 at `688da04` | No remaining B19 implementation |
 | [B29 - Prepare one anonymous free OpenCode worker](tasks/B29.md) | P2 | Merged #44 at `11fcb42`, fixture-only | B30 owns live redirect/egress gate |
-| [B30 - Relay, gateway and signed approval](tasks/B30.md) | P1 | Draft #45; fixture/partial deployment only, not accepted; FIX48 correction propagation in progress | #47 selects software SSH profile in stacked #51; #46 composition, #48 exact-head stability and deployment gates remain |
-| [FIX48 - Default-concurrency test stability](tasks/FIX48.md) | P1 | Draft #52; five samples per OS passed at `1a2bd5f`, `9b34a8c` and propagated #45 code head `784cdb4` | Verify propagation/head on #51; no merge |
+| [B30 - Relay, gateway and signed approval](tasks/B30.md) | P1 | Draft #45 at `9285170`; FIX48 propagated; synchronous-verifier correction present; still not accepted | Stacked B31, #46 implementation/review/deployment gates |
+| [FIX48 - Default-concurrency test stability](tasks/FIX48.md) | P1 | Merged #52; prior #45/#51 campaigns passed five samples per OS; seven paths match on the current stack | Check the current stack at its own heads |
+| [B31 - Explicit software SSH approval profile](tasks/B31.md) | P1 | Draft PR #51; exact #45 tip integrated; KRL, both listener-fixture races and FIDO2 service assertions corrected; focused and local full suites pass | Publish/verify correction; exact-head five-sample Windows/Ubuntu CI and independent critical re-review; #46 remains a live-use gate |
 | [B20 - First supervised use on this project](tasks/B20.md) | P2 | Blocked draft #43; no real worker diff | M2b reconciliation and supported authorized real path; no duplicate PR |
 | B27 - CI foundation ([#33](https://github.com/pbsilvabd/ai-orchestrator/pull/33)) | P2 | Unmerged; conflicts with main; old green checks are not current-base acceptance | Refresh RFC #32 and implementation on current main |
 | B28 - Expanded CI gates ([#34](https://github.com/pbsilvabd/ai-orchestrator/pull/34)) | P3 | Blocked; conflicts; macOS cancelled and smoke skipped at inspected head | B27 merged first; narrow to declared platform/coverage goals |
