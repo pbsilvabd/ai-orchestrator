@@ -3500,11 +3500,23 @@ Template:
   A first focused rerun caught a misplaced helper insertion (syntax error); it was
   corrected before the passing focused run. `git diff --check` was clean before
   evidence documentation; final check will be repeated.
-- Limits: five-sample local Windows campaign has not yet been rerun for this changed
-  code; the required five-sample Windows/Ubuntu campaign will run in fresh exact-head
-  GitHub CI. The completed prior CI run `47583878020` passed both OS jobs but is
-  stale. No mutation experiment or platform-independent FIDO2 hardware test was run.
-  Live/deployment gates remain closed.
+- Limits: the local Windows campaign was pending when this entry was first written;
+  see the following append-only sample receipt. The required five-sample Windows/Ubuntu
+  campaign will run in fresh exact-head GitHub CI. The completed prior CI run
+  `47583878020` passed both OS jobs but is stale. No mutation experiment or
+  platform-independent FIDO2 hardware test was run. Live/deployment gates remain closed.
 - Follow-up: finish final diff review, commit/push normally, reconcile exact refs,
   publish finding-specific replies, obtain independent critical re-review and fresh
   exact-head CI. Keep #51 draft until every criterion passes.
+
+## 2026-12-05 — B31 clean Windows repeated-suite receipt
+
+- Branch: `task/B31-software-approval`; tested code/evidence commit
+  `31168822c276a659e37a76fe8521218a49fd6a0d`, parent `ea2f47a`.
+- Command: `fnm exec --using 24.22.1 node scripts/repeat-default-suite.mjs 5`.
+- Result: exit 0; samples 1–5 each exit 0 with 472 total / 467 pass / 0 fail /
+  5 platform skips. Every sample reports `worktreeClean=true` and
+  `worktreeUnchanged=true` at the same revision.
+- Limits: Windows x64 only, local repeated-suite evidence. It does not replace
+  the fresh PR workflow's five samples on each of Windows and Ubuntu or independent
+  review at the final published head.

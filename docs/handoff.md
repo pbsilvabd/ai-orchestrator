@@ -17,8 +17,9 @@ deliberately occupied relay-port failure case), and the FIDO2 service regression
 uses an actual readable non-revoking KRL plus exact verifier-reason assertions
 before its no-task/no-claim service assertions. Production listener policy is
 unchanged. Focused tests pass 57/57; default and serial suites pass 467/472 with
-five platform skips; fallback demo returns 429 then 200. These corrections are
-not yet published.
+five platform skips; fallback demo returns 429 then 200. A clean local Windows
+five-sample run also passed 5/5 at code/evidence commit `3116882`, each with
+472/467/0/5 and an unchanged checkout. These corrections are not yet published.
 
 The prior exact-head watch `47583878020` completed Windows and Ubuntu successfully
 at `ea2f47a`, but is stale and predates these corrections. Next: complete the

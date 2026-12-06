@@ -4713,3 +4713,18 @@ remains `not_run`; live use stays closed.
 Claim: this entry supports local focused, default, serial and demo results for
 the uncommitted correction described above only. It does not claim current-head
 CI, re-review or deployment acceptance.
+
+### Clean Windows repeated-suite supplement
+
+At clean code/evidence commit `31168822c276a659e37a76fe8521218a49fd6a0d`
+(parent `ea2f47a`), ran:
+
+| Command | Result | Exit |
+| --- | --- | --- |
+| `fnm exec --using 24.22.1 node scripts/repeat-default-suite.mjs 5` | Five default-concurrency samples; every sample 472 total / 467 pass / 0 fail / 5 platform skips; same revision; all clean and unchanged | 0 |
+
+Environment: Windows x64, Node.js 24.22.1 via fnm. Evidence level: Unit. This
+does not satisfy the exact published head's Windows/Ubuntu CI matrix, which itself
+executes five samples on each OS, and does not substitute for independent
+critical review. All five sample results and the runner summary were retained by
+the command output.
