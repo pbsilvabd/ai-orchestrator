@@ -3472,3 +3472,39 @@ Template:
   then obtain current-head Windows/Ubuntu CI and independent critical delta
   review before any conditional merge. Keep #51 draft and live use closed until
   every task gate is satisfied.
+
+## 2026-12-05 — M3 preparation: B31 delta-review test corrections
+
+- Branch/base: `task/B31-software-approval`, based on
+  `928517005b12ed5f59d05ad5a38a3c4f1af61436`; starting head
+  `ea2f47a4b671ce5a0c360b914dbf7a87fc7bd10b`. Changes are local and unpublished.
+- Scope: address the two P2 test findings in the independent critical delta review
+  for #51 at `ea2f47a`; no production code or listener policy changes.
+- Steps:
+  1. Re-read the full review report and confirmed prior CI run `47583878020` had
+     passed on both OSes but applied only to `ea2f47a`.
+  2. Replaced the authority test's sequential `freePort` helper with simultaneous
+     port reservations and migrated both ordinary and occupied-relay allocation
+     call sites. Reservations close in a `finally` block; the occupied relay remains
+     bound throughout its refusal test.
+  3. Replaced the B31-04 service fixture's nonexistent KRL with a real KRL that
+     revokes an unrelated disposable key. Added direct verifier assertions for
+     the distinct profile-mismatch and software-key/FIDO2 rejection reasons, then
+     retained service no-task/no-claim assertions.
+- Files: `test/free-listeners-authority.test.mjs`,
+  `test/live-approval-service.test.mjs`, `docs/tasks/B31.md`,
+  `docs/backlog.md`, `docs/handoff.md`, `docs/validation.md`, `docs/worklog.md`.
+- Validation at local uncommitted correction: focused listener/authority/service
+  tests 57/57, exit 0; full default suite 472 total / 467 pass / 0 fail / 5 skip;
+  full serial suite 472/467/0/5, exit 0; fallback demo 429 then 200, exit 0.
+  A first focused rerun caught a misplaced helper insertion (syntax error); it was
+  corrected before the passing focused run. `git diff --check` was clean before
+  evidence documentation; final check will be repeated.
+- Limits: five-sample local Windows campaign has not yet been rerun for this changed
+  code; the required five-sample Windows/Ubuntu campaign will run in fresh exact-head
+  GitHub CI. The completed prior CI run `47583878020` passed both OS jobs but is
+  stale. No mutation experiment or platform-independent FIDO2 hardware test was run.
+  Live/deployment gates remain closed.
+- Follow-up: finish final diff review, commit/push normally, reconcile exact refs,
+  publish finding-specific replies, obtain independent critical re-review and fresh
+  exact-head CI. Keep #51 draft until every criterion passes.

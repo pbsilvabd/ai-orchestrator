@@ -30,15 +30,24 @@ const SSH = locateSshKeygen();
 const PRINCIPAL = 'maintainer';
 const hasSsh = SSH !== null;
 
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
-  });
+async function freePorts(count) {
+  const reservations = [];
+  try {
+    for (let i = 0; i < count; i++) {
+      const server = createServer();
+      reservations.push(server);
+      await new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(0, '127.0.0.1', resolve);
+      });
+    }
+    return reservations.map(server => server.address().port);
+  } finally {
+    await Promise.all(reservations.map(server => new Promise(resolve => {
+      if (!server.listening) return resolve();
+      server.close(resolve);
+    })));
+  }
 }
 
 function portAccepts(port) {
@@ -70,9 +79,7 @@ async function listenerLocks(home) {
 }
 
 async function listenersAt(t, overrides = {}) {
-  const relayPort = await freePort();
-  const gatewayPort = await freePort();
-  const originPort = await freePort();
+  const [relayPort, gatewayPort, originPort] = await freePorts(3);
   const spawned = [];
   const supervisor = { readyTimeoutMs: 10_000, stopTimeoutMs: 3_000, killTimeoutMs: 3_000,
     fork: (...args) => { const child = fork(...args); spawned.push(child); return child; },
@@ -426,8 +433,7 @@ test('B30-04: an unconfirmable stop during failed-startup cleanup keeps the task
   });
   t.after(() => new Promise(resolve => blocker.close(resolve)));
   const relayPort = blocker.address().port;
-  const gatewayPort = await freePort();
-  const originPort = await freePort();
+  const [gatewayPort, originPort] = await freePorts(2);
   const listeners = { relayPort, gatewayPort, gatewayOrigin: `http://127.0.0.1:${originPort}`, limits: LIMITS,
     supervisor: { entry: FIXTURE, env: { B30_FIXTURE_MODE: 'ignore-stop-valid' },
       readyTimeoutMs: 10_000, stopTimeoutMs: 300, killTimeoutMs: 300, terminate: () => {},

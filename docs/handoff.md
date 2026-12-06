@@ -10,21 +10,24 @@ rebasing or separately merging `main`. It preserves the synchronous callback
 refusal correction: pre-reservation refusal cancels with no attempt; post-reservation
 refusal blocks with its attempt and no replay.
 
-Independent critical review of #51's integrated head found two blockers. The
-KRL bypass is corrected by requiring nonempty trusted KRL configuration and
-always supplying it to OpenSSH; service tests cover missing, empty, unreadable,
-revoking and valid non-revoking KRL behavior without unauthorized task/claim
-effects. The inherited listener fixture now reserves all three distinct ports
-concurrently before releasing them. The production collision refusal and cleanup
-assertions are unchanged. Local focused, default, serial, demo and five Windows
-default samples pass at code commit `b5187c4`. Verify the exact published branch
-head before relying on these receipts for exact-head gates.
+Independent critical review at `ea2f47a` confirmed `B31-REV-01` closed and
+identified two remaining test blockers. Both are corrected locally: the authority
+fixtures now reserve the random gateway/origin ports together (including the
+deliberately occupied relay-port failure case), and the FIDO2 service regression
+uses an actual readable non-revoking KRL plus exact verifier-reason assertions
+before its no-task/no-claim service assertions. Production listener policy is
+unchanged. Focused tests pass 57/57; default and serial suites pass 467/472 with
+five platform skips; fallback demo returns 429 then 200. These corrections are
+not yet published.
 
-Next: verify the corrected remote #51 head, obtain exact-head Windows/Ubuntu CI
-and independent critical delta review, then conditionally merge only if all
-acceptance and authorization gates pass. The prior failed CI and review bind to
-`dba11d2` only. FIX48 propagation does not establish #46 compartment composition
-or deployment. Do not retarget or merge B30/#45 before B31 lands in its target.
+The prior exact-head watch `47583878020` completed Windows and Ubuntu successfully
+at `ea2f47a`, but is stale and predates these corrections. Next: complete the
+final documentation/self-review, commit and push the corrections, verify exact
+remote base/head, request independent critical delta review, and start one
+bounded exact-head CI watch (the workflow runs five samples on each OS). Keep
+#51 draft until all gates pass. FIX48 propagation does not establish #46
+compartment composition or deployment. Do not retarget or merge B30/#45 before
+B31 lands in its target.
 
 M2b/M3 acceptance is unchanged. B20/#43 remains blocked with no real
 worker-produced project diff. No live operation, credential provisioning or

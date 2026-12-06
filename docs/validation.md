@@ -4665,3 +4665,51 @@ default/serial fixture suites at code commit `b5187c4`, based on the listed
 commands. It does not support corrected-head GitHub CI, independent review,
 deployment, or live activation; those require fresh exact-head evidence and the
 separate B30 gates.
+
+## B31 critical delta-review fixture corrections — 2026-12-05
+
+Environment: Windows x64, Node.js 24.22.1 via fnm. Local changes were made on
+top of `ea2f47a4b671ce5a0c360b914dbf7a87fc7bd10b` and are not yet published.
+That PR head targeted base `928517005b12ed5f59d05ad5a38a3c4f1af61436`.
+
+Independent critical review at `ea2f47a` confirmed the mandatory-KRL P1 was closed
+and identified two P2 test gaps; the complete attributed report is preserved at
+[PR comment 7448006761](https://github.com/pbsilvabd/ai-orchestrator/pull/51#issuecomment-7448006761).
+The authority listener fixtures had additional
+sequential ephemeral-port allocations; they now reserve all requested ports at
+once, with cleanup in `finally`, while the occupied relay refusal case continues
+to keep the relay port occupied. The B31-04 service test now uses a real readable
+KRL generated for an unrelated disposable key, directly asserts the profile
+verifier's specific rejection reason, and preserves service-level no-task/no-claim
+assertions. The service test's trusted factory and signature verification both
+receive the real KRL. No production code was changed in this correction.
+
+| Command | Purpose | Result | Exit |
+| --- | --- | --- | --- |
+| `fnm exec --using 24.22.1 node --test test/free-listeners.test.mjs test/free-listeners-authority.test.mjs test/live-approval-service.test.mjs` | Regress listener allocation and signed-admission service behavior | 57 pass / 0 fail / 0 skip | 0 |
+| `fnm exec --using 24.22.1 node --test` | Full default-concurrency suite | 472 total / 467 pass / 0 fail / 5 skip | 0 |
+| `fnm exec --using 24.22.1 node --test --test-concurrency=1` | Full serial suite | 472 total / 467 pass / 0 fail / 5 skip | 0 |
+| `fnm exec --using 24.22.1 node examples/fallback-demo.mjs` | Documented mock fallback | preferred 429; local 200 | 0 |
+
+The initial focused run after editing failed because the KRL fixture hunk landed in
+the neighboring B31-02 test, causing a duplicate `const krl`; that local editing
+error was corrected before the passing focused run. The previously running exact
+head CI `47583878020` completed Windows and Ubuntu successfully, but only for
+`ea2f47a` and does not validate these later changes. The corresponding independent
+review similarly remains bound to `ea2f47a`.
+
+Evidence level: Unit — local disposable keys, signatures and listener processes.
+No production network, deployment, live inference, provider/catalog request or
+hardware-positive FIDO2 signature was performed.
+
+Not run: a deliberate source mutation removing FIDO2 profile enforcement; this
+was not needed to establish the fix. Instead, the test uses a real non-revoking
+KRL and requires the specific verifier error before checking service refusal, so
+the old nonexistent-KRL failure cannot mask profile rejection. Fresh exact-head
+GitHub CI (five default-concurrency samples per OS) and independent critical
+delta review remain pending publication. #46 deployed signer/worker isolation
+remains `not_run`; live use stays closed.
+
+Claim: this entry supports local focused, default, serial and demo results for
+the uncommitted correction described above only. It does not claim current-head
+CI, re-review or deployment acceptance.

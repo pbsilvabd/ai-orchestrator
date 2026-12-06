@@ -10,7 +10,8 @@ import { createTaskService, ServiceError } from '../src/service.mjs';
 import { FREE_MODEL, FREE_ENDPOINT } from '../src/free-provider.mjs';
 import { LIVE_NAMESPACE, LIVE_APPROVAL_SCHEMA_VERSION, FIDO2_SSH_PROFILE, SOFTWARE_SSH_PROFILE,
   canonical, canonicalApprovalBytes, openApprovalLedger,
-  locateSshKeygen, createSignedApprovalAdmission, liveRequestHash, measureHostBinaryDigest } from '../src/live-approval.mjs';
+  locateSshKeygen, createSignedApprovalAdmission, liveRequestHash, measureHostBinaryDigest,
+  verifyLiveApproval } from '../src/live-approval.mjs';
 
 // The software SSHSIG positive path uses disposable temporary keys and real OpenSSH
 // verification. FIDO2 hardware signing remains `not_run`; synthesized signatures are used
@@ -494,6 +495,10 @@ test('B31-04: trusted FIDO2 refuses software keys with either signed profile bef
   const keyPath = join(keyDir, 'testkey');
   execFileSync(SSH, ['-q', '-t', 'ed25519', '-N', '', '-f', keyPath, '-C', ''], { windowsHide: true });
   const pubKey = readFileSync(`${keyPath}.pub`, 'utf8').trim();
+  const unrelatedKeyPath = join(keyDir, 'unrelated');
+  execFileSync(SSH, ['-q', '-t', 'ed25519', '-N', '', '-f', unrelatedKeyPath, '-C', ''], { windowsHide: true });
+  const krl = join(dir, 'non-revoking.krl');
+  execFileSync(SSH, ['-k', '-f', krl, `${unrelatedKeyPath}.pub`], { windowsHide: true });
   const allowedSigners = join(dir, 'allowed_signers');
   writeFileSync(allowedSigners, `${PRINCIPAL} namespaces="${LIVE_NAMESPACE}" ${pubKey}\n`, 'utf8');
 
@@ -510,7 +515,7 @@ test('B31-04: trusted FIDO2 refuses software keys with either signed profile bef
     config: { clientId: 'opencode-primary', authorization: { models: ['mock/a'], tools: ['read', 'edit'], writableRoots: [dir] }, limits: { maxAttempts: 2, budgetMs: 600_000, maxOutputBytes: 1_048_576 } },
     now: NOW,
     admission: createSignedApprovalAdmission({ allowedSigners, principal: PRINCIPAL,
-      krl: 'unused.krl', relayPolicyDigest: RELAY, gatewayPolicyDigest: GATEWAY, metadata, ledger,
+      krl, relayPolicyDigest: RELAY, gatewayPolicyDigest: GATEWAY, metadata, ledger,
       sshKeygen: SSH, approvalProfile: FIDO2_SSH_PROFILE, hostExecutable }),
   });
   t.after(() => service.close());
@@ -518,6 +523,11 @@ test('B31-04: trusted FIDO2 refuses software keys with either signed profile bef
   for (const signatureProfile of [SOFTWARE_SSH_PROFILE, FIDO2_SSH_PROFILE]) {
     const signedApproval = { ...approval, signatureProfile };
     const signature = signApproval(keyDir, keyPath, signedApproval);
+    assert.throws(() => verifyLiveApproval({ approval: signedApproval, signature, allowedSigners,
+      principal: PRINCIPAL, krl, approvalProfile: FIDO2_SSH_PROFILE, now: NOW, sshKeygen: SSH }),
+    error => error instanceof Error && (signatureProfile === SOFTWARE_SSH_PROFILE
+      ? /approval signature profile does not match trusted configuration/.test(error.message)
+      : /FIDO2 approval profile requires an SSH security-key signature/.test(error.message)));
     assert.throws(() => service.submitTask({ ...payload, approval: signedApproval, signature }),
       expected('authorization_denied'));
     assert.equal(taskFiles(dir).length, 0, 'profile mismatch or software key refuses before persistence');
